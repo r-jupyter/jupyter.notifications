@@ -16,3 +16,11 @@
       Error in `notify()`:
       ! `message` must be a single string, not a character `NA`.
 
+# the type must be one of the protocol's
+
+    Code
+      notify("m", type = "fireworks")
+    Condition
+      Error in `notify()`:
+      ! `type` must be one of "default", "info", "success", "warning", or "error", not "fireworks".
+

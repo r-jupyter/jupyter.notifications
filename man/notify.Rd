@@ -2,14 +2,29 @@
 % Please edit documentation in R/notify.R
 \name{notify}
 \alias{notify}
+\alias{notify_info}
+\alias{notify_success}
+\alias{notify_warning}
+\alias{notify_error}
 \title{Show a notification}
 \usage{
-notify(message)
+notify(message, type = c("default", "info", "success", "warning", "error"))
+
+notify_info(message)
+
+notify_success(message)
+
+notify_warning(message)
+
+notify_error(message)
 }
 \arguments{
 \item{message}{The text of the notification, a single string. Plain
 text: Markdown and HTML are shown as they are. Frontends may shorten
 long messages.}
+
+\item{type}{The type of notification: \code{"default"}, \code{"info"},
+\code{"success"}, \code{"warning"} or \code{"error"}.}
 }
 \value{
 The id of the notification, invisibly.
@@ -19,6 +34,9 @@ The id of the notification, invisibly.
 cell's output. In JupyterLab, the
 \href{https://github.com/r-jupyter/jupyterlab-r-notifications}{jupyterlab-r-notifications}
 extension shows it with JupyterLab's own notifications.
+
+\code{notify_info()}, \code{notify_success()}, \code{notify_warning()} and
+\code{notify_error()} show a notification of that type.
 
 R doesn't wait for the frontend: \code{notify()} returns at once, and the
 notification shows while the cell is still running.
@@ -30,9 +48,17 @@ the extension doesn't show it, and R can't tell.
 
 Elsewhere, as in a terminal or a kernel without comms, \code{notify()} signals
 the notification as a message of class \code{jupyter_notification}, so that it
-isn't lost.
+isn't lost. The condition's \code{notification_type} field is its type.
+
+The frontend decides how each type looks, and for how long it shows.
 }
 \examples{
 notify("Hello, JupyterLab!")
+notify("Data imported", type = "success")
+
+notify_info("Starting computation")
+notify_success("Computation complete")
+notify_warning("Missing observations")
+notify_error("Computation failed")
 
 }

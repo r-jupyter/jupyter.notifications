@@ -90,3 +90,44 @@ test_that("the message must be a single string", {
     notify(NA_character_)
   })
 })
+
+test_that("notify() sends its type", {
+  kernel <- hera::local_mock_kernel()
+
+  notify("Data imported", type = "success")
+
+  comm <- kernel$comms("r-jupyter.notifications")[[1]]
+  expect_equal(kernel$sent(comm)[[1]]$data$type, "success")
+})
+
+test_that("notify_*() send their type", {
+  kernel <- hera::local_mock_kernel()
+
+  notify_info("i")
+  notify_success("s")
+  notify_warning("w")
+  notify_error("e")
+
+  sent <- lapply(
+    kernel$comms("r-jupyter.notifications"),
+    function(comm) kernel$sent(comm)[[1]]$data
+  )
+  types <- vapply(sent, function(data) data$type, character(1))
+  names(types) <- vapply(sent, function(data) data$message, character(1))
+  expect_equal(
+    types[c("i", "s", "w", "e")],
+    c(i = "info", s = "success", w = "warning", e = "error")
+  )
+})
+
+test_that("the fallback message carries the type", {
+  hera::local_mock_kernel(capabilities = character())
+
+  condition <- rlang::catch_cnd(notify_warning("Careful"), "message")
+  expect_s3_class(condition, "jupyter_notification")
+  expect_equal(condition$notification_type, "warning")
+})
+
+test_that("the type must be one of the protocol's", {
+  expect_snapshot(error = TRUE, notify("m", type = "fireworks"))
+})
