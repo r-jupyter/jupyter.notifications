@@ -193,3 +193,53 @@ test_that("the type is sent as a plain string", {
   comm <- kernel$comms("r-jupyter.notifications")[[1]]
   expect_identical(kernel$sent(comm)[[1]]$data$type, "success")
 })
+
+test_that("notify() sends when no frontend says what it supports", {
+  kernel <- hera::local_mock_kernel()
+
+  expect_no_condition(notify("Hello"), class = "jupyter_notification")
+  expect_length(kernel$comms("r-jupyter.notifications"), 1)
+})
+
+test_that("notify() sends when a frontend shows notifications", {
+  kernel <- hera::local_mock_kernel()
+  kernel$frontend_announce(list(
+    "r-jupyter.frontend-capabilities" = list(protocols = list(1L)),
+    "r-jupyter.notifications" = list(protocols = list(1L))
+  ))
+
+  expect_no_condition(notify("Hello"), class = "jupyter_notification")
+  expect_length(kernel$comms("r-jupyter.notifications"), 1)
+})
+
+test_that("notify() is a message when no frontend shows notifications", {
+  kernel <- hera::local_mock_kernel()
+  kernel$frontend_announce(list(
+    "r-jupyter.frontend-capabilities" = list(protocols = list(1L))
+  ))
+
+  expect_message(
+    notify_success("Deployed", emoji = "🚀"),
+    "🚀 Deployed",
+    class = "jupyter_notification"
+  )
+  expect_length(kernel$comms("r-jupyter.notifications"), 0)
+
+  # A frontend that speaks another version of the protocol doesn't show it.
+  kernel$frontend_announce(
+    list(
+      "r-jupyter.frontend-capabilities" = list(protocols = list(1L)),
+      "r-jupyter.notifications" = list(protocols = list(2L))
+    ),
+    connection = "other"
+  )
+  expect_message(notify("Hello"), class = "jupyter_notification")
+
+  # Once a frontend that shows them connects, notifications go to it.
+  kernel$frontend_announce(
+    list("r-jupyter.notifications" = list(protocols = list(1L))),
+    connection = "third"
+  )
+  expect_no_condition(notify("Hello"), class = "jupyter_notification")
+  expect_length(kernel$comms("r-jupyter.notifications"), 1)
+})

@@ -56,13 +56,16 @@ pak::pak("r-jupyter/jupyter.notifications")
 ```
 
 It needs [hera](https://github.com/r-jupyter/hera) and the xeus-r kernel
-0.12.0 or later, which are not released yet.
+1.0.0 or later, which are not released yet.
 
 ## Without the extension
 
 - **In a frontend without the extension**, the notification is not shown,
-  and R code runs the same. R can't tell whether a frontend showed it
-  ([r-jupyter/hera#25](https://github.com/r-jupyter/hera/issues/25)).
+  and R code runs the same. With the
+  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
+  plugin, frontends tell the kernel what they support: when none of them
+  shows notifications, `notify()` signals a message instead, as outside a
+  kernel. Without it, R can't tell whether a frontend showed it.
 - **Outside a kernel**, as in a terminal, `notify()` signals the
   notification as a message of class `jupyter_notification`.
 
