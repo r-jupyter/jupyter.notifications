@@ -34,6 +34,21 @@ notify_warning("Missing observations")
 notify_error("Computation failed")
 ```
 
+And there's a peacock, for things worth showing off:
+
+```r
+notify("All tests pass", type = "peacock")
+```
+
+`notify_progress()` returns a handle, to follow a computation:
+
+```r
+n <- notify_progress("Fitting models")
+n$update(progress = 0.5)
+n$update("Models fitted", type = "success")
+n$dismiss()
+```
+
 ## Installation
 
 ```r
