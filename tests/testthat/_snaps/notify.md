@@ -23,4 +23,9 @@
     Condition
       Error in `notify()`:
       ! `type` must be one of "default", "info", "success", "warning", or "error", not "fireworks".
+    Code
+      notify("m", type = c("default", "info", "success", "warning", "error"))
+    Condition
+      Error in `notify()`:
+      ! `type` must be a single string, not a character vector.
 

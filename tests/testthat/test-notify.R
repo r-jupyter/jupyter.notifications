@@ -129,5 +129,8 @@ test_that("the fallback message carries the type", {
 })
 
 test_that("the type must be one of the protocol's", {
-  expect_snapshot(error = TRUE, notify("m", type = "fireworks"))
+  expect_snapshot(error = TRUE, {
+    notify("m", type = "fireworks")
+    notify("m", type = c("default", "info", "success", "warning", "error"))
+  })
 })

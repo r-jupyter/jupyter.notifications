@@ -43,12 +43,9 @@
 #' notify_error("Computation failed")
 #'
 #' @export
-notify <- function(
-  message,
-  type = c("default", "info", "success", "warning", "error")
-) {
+notify <- function(message, type = "default") {
   check_message(message)
-  type <- rlang::arg_match(type)
+  check_type(type)
   notification_create(list(message = message, type = type))
 }
 
@@ -79,6 +76,9 @@ notify_error <- function(message) {
   check_message(message)
   notification_create(list(message = message, type = "error"))
 }
+
+# The types of version 1 of the protocol.
+notification_types <- c("default", "info", "success", "warning", "error")
 
 # The comm target and the version of the protocol, PROTOCOL.md.
 notification_target <- "r-jupyter.notifications"
@@ -124,4 +124,15 @@ check_message <- function(message, call = rlang::caller_env()) {
       call = call
     )
   }
+}
+
+check_type <- function(type, call = rlang::caller_env()) {
+  # arg_match() alone accepts the whole vector of choices.
+  if (!rlang::is_string(type)) {
+    cli::cli_abort(
+      "{.arg type} must be a single string, not {.obj_type_friendly {type}}.",
+      call = call
+    )
+  }
+  rlang::arg_match(type, notification_types, error_call = call)
 }

@@ -8,7 +8,7 @@
 \alias{notify_error}
 \title{Show a notification}
 \usage{
-notify(message, type = c("default", "info", "success", "warning", "error"))
+notify(message, type = "default")
 
 notify_info(message)
 
