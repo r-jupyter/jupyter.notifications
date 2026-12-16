@@ -75,9 +75,28 @@ notebook and a console in the same JupyterLab page do, it shows it once.
 
 Not part of version 1 yet, and subject to change:
 
-- **R updates a notification:** a comm message `{"method": "update", ...}`
-  with the fields that change, and `{"method": "dismiss"}`.
-- **Progress:** a notification of type `"in-progress"`, updated as the
-  computation goes.
+- **R updates or dismisses a notification**, by its id.
+- **Progress:** a notification of type `"in-progress"`, with a progress
+  between 0 and 1, updated as the computation goes.
 - **The frontend tells R** that the user dismissed a notification, or
   clicked one of its actions. Frontend messages reach R only between cells.
+
+### Open: one comm per message, or per notification?
+
+Updates could be messages on the notification's comm, kept open, or each
+update could be a comm of its own, like a creation, addressed by the
+notification's id.
+
+A comm is shared by every frontend connected to the kernel, and any of them
+can close it: a frontend without the extension closes every comm to this
+target. Checked with two clients on a native xeus-r kernel: when one closes
+a comm that R keeps open, the kernel no longer lists it and R's `on_close()`
+handler runs, so a comm kept open is closed for all frontends as soon as one
+of them lacks the extension. R's later messages still reach the others today,
+only because the kernel doesn't stop them
+([jupyter-xeus/xeus-r#347](https://github.com/jupyter-xeus/xeus-r/issues/347)).
+
+One comm per message has no such state: every message stands on its own,
+as creation does, and a frontend that connects later still receives the
+updates. It costs a comm open and close per message, which matters for
+frequent progress updates.
