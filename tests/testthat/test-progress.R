@@ -126,3 +126,15 @@ test_that("handles print their id and state", {
   n$dismiss()
   expect_output(print(n), "dismissed>", fixed = TRUE)
 })
+
+test_that("updates send plain strings", {
+  kernel <- hera::local_mock_kernel()
+
+  n <- notify_progress(I("Fitting"))
+  n$update(I("Fitted"), type = I("success"))
+
+  sent <- progress_messages(kernel, n)
+  expect_identical(sent[[1]]$data$message, "Fitting")
+  expect_identical(sent[[2]]$data$message, "Fitted")
+  expect_identical(sent[[2]]$data$type, "success")
+})

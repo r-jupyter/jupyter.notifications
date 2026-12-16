@@ -37,7 +37,7 @@
 #'
 #' @export
 notify_progress <- function(message, progress = NULL) {
-  check_message(message)
+  message <- check_message(message)
   check_progress(progress)
   NotificationHandle$new(
     list(message = message, type = "in-progress", progress = progress)
@@ -57,7 +57,7 @@ NotificationHandle <- R6::R6Class(
     update = function(message = NULL, type = NULL, progress = NULL) {
       private$check_active()
       if (!is.null(message)) {
-        check_message(message)
+        message <- check_message(message)
       }
       if (!is.null(type)) {
         type <- check_type(type, c(notification_types, "in-progress"))
