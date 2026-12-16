@@ -134,3 +134,12 @@ test_that("the type must be one of the protocol's", {
     notify("m", type = c("default", "info", "success", "warning", "error"))
   })
 })
+
+test_that("notify() has a peacock", {
+  kernel <- hera::local_mock_kernel()
+
+  notify("All tests pass", type = "peacock")
+
+  comm <- kernel$comms("r-jupyter.notifications")[[1]]
+  expect_equal(kernel$sent(comm)[[1]]$data$type, "peacock")
+})

@@ -22,7 +22,7 @@
       notify("m", type = "fireworks")
     Condition
       Error in `notify()`:
-      ! `type` must be one of "default", "info", "success", "warning", or "error", not "fireworks".
+      ! `type` must be one of "default", "info", "success", "warning", "error", or "peacock", not "fireworks".
     Code
       notify("m", type = c("default", "info", "success", "warning", "error"))
     Condition

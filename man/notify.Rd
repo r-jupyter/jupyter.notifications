@@ -24,7 +24,8 @@ text: Markdown and HTML are shown as they are. Frontends may shorten
 long messages.}
 
 \item{type}{The type of notification: \code{"default"}, \code{"info"},
-\code{"success"}, \code{"warning"} or \code{"error"}.}
+\code{"success"}, \code{"warning"}, \code{"error"}, or \code{"peacock"}, for something to
+show off. Frontends without a peacock show it as \code{"default"}.}
 }
 \value{
 The id of the notification, invisibly.
@@ -62,5 +63,7 @@ notify_info("Starting computation")
 notify_success("Computation complete")
 notify_warning("Missing observations")
 notify_error("Computation failed")
+
+notify("All tests pass", type = "peacock")
 
 }
