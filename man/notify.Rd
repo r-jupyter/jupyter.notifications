@@ -25,7 +25,9 @@ notification shows while the cell is still running.
 }
 \details{
 In a xeus-r kernel, \code{notify()} opens a comm to the frontend, as
-described in the package's protocol (\code{PROTOCOL.md}). A frontend without
+described in the package's
+\href{https://github.com/r-jupyter/jupyter.notifications/blob/main/PROTOCOL.md}{protocol},
+which documents each of its versions. A frontend without
 the extension doesn't show it, and R can't tell.
 
 Elsewhere, as in a terminal or a kernel without comms, \code{notify()} signals
