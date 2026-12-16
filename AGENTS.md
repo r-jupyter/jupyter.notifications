@@ -1,0 +1,44 @@
+# AGENTS.md
+
+Instructions for coding agents and contributors.
+
+## What this is
+
+The R package `jupyter.notifications`: notifications from R to Jupyter
+frontends, through the [xeus-r](https://github.com/jupyter-xeus/xeus-r)
+kernel. The JupyterLab extension
+[jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications)
+shows them.
+
+- `R/notify.R`: `notify()`, and the comm that carries a notification.
+- `R/id.R`: notification ids.
+- `PROTOCOL.md`: the protocol between R and frontends.
+
+## Build and check
+
+```r
+devtools::document()
+devtools::test()
+devtools::check()
+```
+
+Format with [Air](https://posit-dev.github.io/air/) (`air format .`); CI
+checks it.
+
+## Invariants
+
+- `PROTOCOL.md` is the contract with frontend extensions, released
+  separately. It lives here: the R package defines the protocol, frontends
+  implement it. A change that an older side would misunderstand gets a new
+  version (`notification_protocol_version`), and PROTOCOL.md changes first.
+- The API doesn't depend on JupyterLab: no JupyterLab names or options in
+  R's arguments.
+- The package uses the kernel only through
+  [hera](https://github.com/r-jupyter/hera)'s exported functions. Tests use
+  `hera::local_mock_kernel()`.
+- A notification never writes to the cell's output, and R never waits for
+  the frontend.
+- Notifying doesn't change R's random number generator state.
+- It must load and work outside a kernel.
+- `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
+  `.github/workflows/R-CMD-check.yaml` change together.
