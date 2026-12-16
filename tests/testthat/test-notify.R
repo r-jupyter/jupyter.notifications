@@ -134,3 +134,21 @@ test_that("the type must be one of the protocol's", {
     notify("m", type = c("default", "info", "success", "warning", "error"))
   })
 })
+
+test_that("the message is sent as a plain string", {
+  kernel <- hera::local_mock_kernel()
+
+  notify(I("As is"))
+
+  comm <- kernel$comms("r-jupyter.notifications")[[1]]
+  expect_identical(kernel$sent(comm)[[1]]$data$message, "As is")
+})
+
+test_that("the type is sent as a plain string", {
+  kernel <- hera::local_mock_kernel()
+
+  notify("m", type = I("success"))
+
+  comm <- kernel$comms("r-jupyter.notifications")[[1]]
+  expect_identical(kernel$sent(comm)[[1]]$data$type, "success")
+})

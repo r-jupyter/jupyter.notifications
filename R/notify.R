@@ -44,36 +44,36 @@
 #'
 #' @export
 notify <- function(message, type = "default") {
-  check_message(message)
-  check_type(type)
+  message <- check_message(message)
+  type <- check_type(type)
   notification_create(list(message = message, type = type))
 }
 
 #' @rdname notify
 #' @export
 notify_info <- function(message) {
-  check_message(message)
+  message <- check_message(message)
   notification_create(list(message = message, type = "info"))
 }
 
 #' @rdname notify
 #' @export
 notify_success <- function(message) {
-  check_message(message)
+  message <- check_message(message)
   notification_create(list(message = message, type = "success"))
 }
 
 #' @rdname notify
 #' @export
 notify_warning <- function(message) {
-  check_message(message)
+  message <- check_message(message)
   notification_create(list(message = message, type = "warning"))
 }
 
 #' @rdname notify
 #' @export
 notify_error <- function(message) {
-  check_message(message)
+  message <- check_message(message)
   notification_create(list(message = message, type = "error"))
 }
 
@@ -117,6 +117,8 @@ notification_fallback <- function(fields) {
   )
 }
 
+# Returns the message as a plain string: a class such as AsIs, from I(),
+# would make it a JSON array.
 check_message <- function(message, call = rlang::caller_env()) {
   if (!rlang::is_string(message)) {
     cli::cli_abort(
@@ -124,6 +126,7 @@ check_message <- function(message, call = rlang::caller_env()) {
       call = call
     )
   }
+  as.character(message)
 }
 
 check_type <- function(type, call = rlang::caller_env()) {
