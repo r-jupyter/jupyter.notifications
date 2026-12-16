@@ -11,6 +11,9 @@ kernel. The JupyterLab extension
 shows them.
 
 - `R/notify.R`: `notify()`, and the comm that carries a notification.
+- `R/progress.R`: `notify_progress()` and its handle, an R6 class holding
+  the notification's comm.
+- `R/emoji.R`: checking emoji.
 - `R/id.R`: notification ids.
 - `PROTOCOL.md`: the protocol between R and frontends.
 
