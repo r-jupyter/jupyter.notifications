@@ -23,6 +23,17 @@ for (file in files) {
 }
 ```
 
+Notifications have a type, which the frontend shows:
+
+```r
+notify("Data imported", type = "success")
+
+notify_info("Starting computation")
+notify_success("Computation complete")
+notify_warning("Missing observations")
+notify_error("Computation failed")
+```
+
 ## Installation
 
 ```r

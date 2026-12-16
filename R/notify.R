@@ -6,6 +6,9 @@
 #' [jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications)
 #' extension shows it with JupyterLab's own notifications.
 #'
+#' `notify_info()`, `notify_success()`, `notify_warning()` and
+#' `notify_error()` show a notification of that type.
+#'
 #' R doesn't wait for the frontend: `notify()` returns at once, and the
 #' notification shows while the cell is still running.
 #'
@@ -18,22 +21,64 @@
 #'
 #' Elsewhere, as in a terminal or a kernel without comms, `notify()` signals
 #' the notification as a message of class `jupyter_notification`, so that it
-#' isn't lost.
+#' isn't lost. The condition's `notification_type` field is its type.
+#'
+#' The frontend decides how each type looks, and for how long it shows.
 #'
 #' @param message The text of the notification, a single string. Plain
 #'   text: Markdown and HTML are shown as they are. Frontends may shorten
 #'   long messages.
+#' @param type The type of notification: `"default"`, `"info"`,
+#'   `"success"`, `"warning"` or `"error"`.
 #'
 #' @returns The id of the notification, invisibly.
 #'
 #' @examples
 #' notify("Hello, JupyterLab!")
+#' notify("Data imported", type = "success")
+#'
+#' notify_info("Starting computation")
+#' notify_success("Computation complete")
+#' notify_warning("Missing observations")
+#' notify_error("Computation failed")
 #'
 #' @export
-notify <- function(message) {
+notify <- function(message, type = "default") {
   message <- check_message(message)
-  notification_create(list(message = message, type = "default"))
+  type <- check_type(type)
+  notification_create(list(message = message, type = type))
 }
+
+#' @rdname notify
+#' @export
+notify_info <- function(message) {
+  message <- check_message(message)
+  notification_create(list(message = message, type = "info"))
+}
+
+#' @rdname notify
+#' @export
+notify_success <- function(message) {
+  message <- check_message(message)
+  notification_create(list(message = message, type = "success"))
+}
+
+#' @rdname notify
+#' @export
+notify_warning <- function(message) {
+  message <- check_message(message)
+  notification_create(list(message = message, type = "warning"))
+}
+
+#' @rdname notify
+#' @export
+notify_error <- function(message) {
+  message <- check_message(message)
+  notification_create(list(message = message, type = "error"))
+}
+
+# The types of version 1 of the protocol.
+notification_types <- c("default", "info", "success", "warning", "error")
 
 # The comm target and the version of the protocol, PROTOCOL.md.
 notification_target <- "r-jupyter.notifications"
@@ -82,4 +127,15 @@ check_message <- function(message, call = rlang::caller_env()) {
     )
   }
   as.character(message)
+}
+
+check_type <- function(type, call = rlang::caller_env()) {
+  # arg_match() alone accepts the whole vector of choices.
+  if (!rlang::is_string(type)) {
+    cli::cli_abort(
+      "{.arg type} must be a single string, not {.obj_type_friendly {type}}.",
+      call = call
+    )
+  }
+  rlang::arg_match(type, notification_types, error_call = call)
 }
