@@ -16,8 +16,14 @@
 #' In a xeus-r kernel, `notify()` opens a comm to the frontend, as
 #' described in the package's
 #' [protocol](https://github.com/r-jupyter/jupyter.notifications/blob/main/PROTOCOL.md),
-#' which documents each of its versions. A frontend without
-#' the extension doesn't show it, and R can't tell.
+#' which documents each of its versions.
+#'
+#' Frontends with the
+#' [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
+#' plugin tell the kernel what they support. When the frontends connected to
+#' the kernel say so, but none says it shows notifications, `notify()` does as
+#' without comms, below. Without a frontend that says what it supports, R
+#' can't tell, and sends the notification.
 #'
 #' Elsewhere, as in a terminal or a kernel without comms, `notify()` signals
 #' the notification as a message of class `jupyter_notification`, so that it
@@ -112,10 +118,11 @@ notification_create <- function(fields) {
   invisible(id)
 }
 
-# Opens the comm of a new notification, and returns it. Without comms, the
-# notification is a message, and the comm is NULL.
+# Opens the comm of a new notification, and returns it. Without comms, or
+# without a frontend to show it, the notification is a message, and the comm
+# is NULL.
 notification_open <- function(id, fields) {
-  comm <- if (hera::xeusr_has_capability("comm")) {
+  comm <- if (hera::xeusr_has_capability("comm") && notification_shown()) {
     hera::comm_new(notification_target, description = "notification")
   }
   if (is.null(comm)) {
@@ -128,6 +135,19 @@ notification_open <- function(id, fields) {
   )
   comm
 }
+
+# Whether a frontend may show notifications: one says it does, or none says
+# what it supports, as a frontend without jupyterlab-frontend-capabilities.
+notification_shown <- function() {
+  !hera::frontend_has(capabilities_target) ||
+    hera::frontend_has(
+      notification_target,
+      protocol = notification_protocol_version
+    )
+}
+
+# The protocol of frontends that say what they support.
+capabilities_target <- "r-jupyter.frontend-capabilities"
 
 # Where there are no comms, the notification is a message, which callers can
 # catch by its class.

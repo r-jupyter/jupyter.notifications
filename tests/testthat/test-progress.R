@@ -149,3 +149,19 @@ test_that("updates can change the emoji", {
   expect_equal(sent[[1]]$data$emoji, "\u23F3")
   expect_equal(sent[[2]]$data$emoji, "\u2705")
 })
+
+test_that("without a frontend to show it, a progress notification is messages", {
+  kernel <- hera::local_mock_kernel()
+  kernel$frontend_announce(list(
+    "r-jupyter.frontend-capabilities" = list(protocols = list(1L))
+  ))
+
+  expect_message(
+    n <- notify_progress("Fitting models"),
+    "Fitting models",
+    class = "jupyter_notification"
+  )
+  expect_message(n$update(message = "Done"), "Done")
+  expect_no_message(n$dismiss())
+  expect_length(kernel$comms("r-jupyter.notifications"), 0)
+})
