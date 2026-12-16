@@ -10,6 +10,5 @@
   changes its message, type or progress, and `$dismiss()` removes it. The
   handle holds the notification's comm until it is dismissed.
 
-* `emoji` shows an emoji with a notification, given as an emoji or by its
-  Unicode name: `notify("All tests pass", emoji = "peacock")`. The names
-  come from Unicode's emoji-test.txt (version 18.0).
+* `emoji` shows an emoji with a notification:
+  `notify("All tests pass", emoji = "🎉")`.

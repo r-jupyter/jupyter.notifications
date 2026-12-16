@@ -26,9 +26,8 @@ long messages.}
 \item{type}{The type of notification: \code{"default"}, \code{"info"},
 \code{"success"}, \code{"warning"} or \code{"error"}.}
 
-\item{emoji}{An emoji to show with the notification, or its name in
-Unicode, as \code{"peacock"} or \code{"thumbs up"} (with \verb{_} for spaces if you
-like), or \code{NULL} for none. Frontends show it before the message.}
+\item{emoji}{An emoji to show with the notification, as \code{"🎉"}, or
+\code{NULL} for none. Frontends show it before the message.}
 }
 \value{
 The id of the notification, invisibly.
@@ -68,7 +67,7 @@ notify_success("Computation complete")
 notify_warning("Missing observations")
 notify_error("Computation failed")
 
-notify("All tests pass", emoji = "peacock")
-notify_success("Deployed", emoji = "rocket")
+notify("All tests pass", emoji = "🎉")
+notify_success("Deployed", emoji = "🚀")
 
 }

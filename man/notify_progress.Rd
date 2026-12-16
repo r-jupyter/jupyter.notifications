@@ -14,9 +14,8 @@ long messages.}
 \item{progress}{The progress, between 0 and 1, or \code{NULL} when it is
 unknown.}
 
-\item{emoji}{An emoji to show with the notification, or its name in
-Unicode, as \code{"peacock"} or \code{"thumbs up"} (with \verb{_} for spaces if you
-like), or \code{NULL} for none. Frontends show it before the message.}
+\item{emoji}{An emoji to show with the notification, as \code{"🎉"}, or
+\code{NULL} for none. Frontends show it before the message.}
 }
 \value{
 A handle to the notification, an object of class

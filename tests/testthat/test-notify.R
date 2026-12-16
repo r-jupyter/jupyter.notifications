@@ -135,11 +135,11 @@ test_that("the type must be one of the protocol's", {
   })
 })
 
-test_that("notify() sends an emoji, by name or as it is", {
+test_that("notify() sends an emoji", {
   kernel <- hera::local_mock_kernel()
 
-  notify("All tests pass", emoji = "peacock")
-  notify_success("Up", emoji = "thumbs_up")
+  notify("All tests pass", emoji = "\U1F99A")
+  notify_success("Up", emoji = "\U1F44D")
   notify("Party", emoji = "\U1F389")
   notify("Plain")
 
@@ -160,18 +160,19 @@ test_that("notify() sends an emoji, by name or as it is", {
   )
 })
 
-test_that("the emoji must be one, or the name of one", {
+test_that("the emoji must be a short string", {
   expect_snapshot(error = TRUE, {
-    notify("m", emoji = "pecock")
+    notify("m", emoji = "")
     notify("m", emoji = "not an emoji at all")
-    notify("m", emoji = c("peacock", "rocket"))
+    notify("m", emoji = c("\U1F99A", "\U1F680"))
+    notify("m", emoji = 1)
   })
 })
 
 test_that("the fallback message starts with the emoji", {
   hera::local_mock_kernel(capabilities = character())
 
-  condition <- rlang::catch_cnd(notify("Shiny", emoji = "peacock"), "message")
+  condition <- rlang::catch_cnd(notify("Shiny", emoji = "\U1F99A"), "message")
   expect_equal(conditionMessage(condition), "\U1F99A Shiny")
 })
 

@@ -1,31 +1,14 @@
-# Returns the emoji of a notification: NULL, an emoji, or the emoji named by
-# its Unicode name (R/sysdata.rda, from data-raw/emoji.R).
+# Returns the emoji of a notification, NULL or a short string: an emoji, or
+# a short sequence of them, as frontends accept (PROTOCOL.md).
 check_emoji <- function(emoji, call = rlang::caller_env()) {
   if (is.null(emoji)) {
     return(NULL)
   }
-  if (!rlang::is_string(emoji)) {
+  if (!rlang::is_string(emoji) || !nzchar(emoji) || nchar(emoji) > 8) {
     cli::cli_abort(
-      "{.arg emoji} must be a single string, not {.obj_type_friendly {emoji}}.",
+      "{.arg emoji} must be an emoji, such as {.val \U1F389}, or {.code NULL}.",
       call = call
     )
   }
-  emoji <- enc2utf8(as.character(emoji))
-  if (emoji %in% emoji_names) {
-    return(emoji)
-  }
-
-  name <- tolower(gsub("_", " ", emoji, fixed = TRUE))
-  if (name %in% names(emoji_names)) {
-    return(unname(emoji_names[[name]]))
-  }
-
-  close <- utils::head(agrep(name, names(emoji_names), value = TRUE), 3)
-  cli::cli_abort(
-    c(
-      "{.arg emoji} must be an emoji, or the name of one, not {.val {emoji}}.",
-      i = if (length(close)) "Did you mean {.or {.val {close}}}?"
-    ),
-    call = call
-  )
+  enc2utf8(as.character(emoji))
 }

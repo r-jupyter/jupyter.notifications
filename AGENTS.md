@@ -13,8 +13,7 @@ shows them.
 - `R/notify.R`: `notify()`, and the comm that carries a notification.
 - `R/progress.R`: `notify_progress()` and its handle, an R6 class holding
   the notification's comm.
-- `R/emoji.R`: emoji, and their names from `R/sysdata.rda`, built by
-  `data-raw/emoji.R` from Unicode's emoji-test.txt.
+- `R/emoji.R`: checking emoji.
 - `R/id.R`: notification ids.
 - `PROTOCOL.md`: the protocol between R and frontends.
 

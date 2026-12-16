@@ -31,9 +31,8 @@
 #'   long messages.
 #' @param type The type of notification: `"default"`, `"info"`,
 #'   `"success"`, `"warning"` or `"error"`.
-#' @param emoji An emoji to show with the notification, or its name in
-#'   Unicode, as `"peacock"` or `"thumbs up"` (with `_` for spaces if you
-#'   like), or `NULL` for none. Frontends show it before the message.
+#' @param emoji An emoji to show with the notification, as `"🎉"`, or
+#'   `NULL` for none. Frontends show it before the message.
 #'
 #' @returns The id of the notification, invisibly.
 #'
@@ -46,8 +45,8 @@
 #' notify_warning("Missing observations")
 #' notify_error("Computation failed")
 #'
-#' notify("All tests pass", emoji = "peacock")
-#' notify_success("Deployed", emoji = "rocket")
+#' notify("All tests pass", emoji = "🎉")
+#' notify_success("Deployed", emoji = "🚀")
 #'
 #' @export
 notify <- function(message, type = "default", emoji = NULL) {

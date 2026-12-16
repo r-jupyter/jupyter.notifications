@@ -74,7 +74,7 @@ R opens the comm with:
 | `message` | string | The text to show. Plain text, not Markdown or HTML. |
 | `type` | string | Optional, `"default"` when absent. One of the types below. A frontend shows an unknown type as `"default"`. |
 | `progress` | number | Optional. Between 0 and 1, for a notification of type `"in-progress"`. Absent when the progress is unknown. |
-| `emoji` | string | Optional. An emoji to show with the message, for example `"🦚"`: the emoji itself, not its name. R resolves names. A frontend that can't show it shows the message alone. |
+| `emoji` | string | Optional. An emoji to show with the message, for example `"🎉"`: the emoji itself, not its name, at most 16 UTF-16 code units. A frontend that can't show it shows the message alone. |
 
 | Type | Meaning |
 | --- | --- |

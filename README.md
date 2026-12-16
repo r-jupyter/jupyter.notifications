@@ -34,10 +34,10 @@ notify_warning("Missing observations")
 notify_error("Computation failed")
 ```
 
-An emoji, by its Unicode name, makes a notification stand out:
+An emoji makes a notification stand out:
 
 ```r
-notify("All tests pass", emoji = "peacock")
+notify("All tests pass", emoji = "🎉")
 ```
 
 `notify_progress()` returns a handle, to follow a computation:
