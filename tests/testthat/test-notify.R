@@ -90,3 +90,12 @@ test_that("the message must be a single string", {
     notify(NA_character_)
   })
 })
+
+test_that("the message is sent as a plain string", {
+  kernel <- hera::local_mock_kernel()
+
+  notify(I("As is"))
+
+  comm <- kernel$comms("r-jupyter.notifications")[[1]]
+  expect_identical(kernel$sent(comm)[[1]]$data$message, "As is")
+})

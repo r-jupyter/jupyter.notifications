@@ -31,7 +31,7 @@
 #'
 #' @export
 notify <- function(message) {
-  check_message(message)
+  message <- check_message(message)
   notification_create(list(message = message, type = "default"))
 }
 
@@ -72,6 +72,8 @@ notification_fallback <- function(fields) {
   )
 }
 
+# Returns the message as a plain string: a class such as AsIs, from I(),
+# would make it a JSON array.
 check_message <- function(message, call = rlang::caller_env()) {
   if (!rlang::is_string(message)) {
     cli::cli_abort(
@@ -79,4 +81,5 @@ check_message <- function(message, call = rlang::caller_env()) {
       call = call
     )
   }
+  as.character(message)
 }
