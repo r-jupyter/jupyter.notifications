@@ -32,6 +32,22 @@
 #'
 #' The frontend decides how each type looks, and for how long it shows.
 #'
+#' # Actions
+#'
+#' With `actions`, the notification shows a button for each, and asks the
+#' user to choose: clicking one runs its function, in the R session, and
+#' dismisses the notification. R holds the functions: the frontend only
+#' says which button was clicked.
+#'
+#' The function runs between cells, after the cell that is running, if any.
+#' What it returns is ignored. An error in it is shown as a notification of
+#' type `"error"`.
+#'
+#' A notification with actions stays until the user clicks one or dismisses
+#' it. Its functions are kept until then, or for the session with a frontend
+#' that doesn't show actions. Without comms, there is nothing to click: the
+#' notification is a message, as above, and the functions never run.
+#'
 #' @param message The text of the notification, a single string. Plain
 #'   text: Markdown and HTML are shown as they are. Frontends may shorten
 #'   long messages.
@@ -39,6 +55,9 @@
 #'   `"success"`, `"warning"` or `"error"`.
 #' @param emoji An emoji to show with the notification, as `"🎉"`, or
 #'   `NULL` for none. Frontends show it before the message.
+#' @param actions `NULL`, or a named list of functions without arguments:
+#'   the names are the labels of the buttons, in order, and each function
+#'   runs when its button is clicked. See the section *Actions*.
 #'
 #' @returns The id of the notification, invisibly.
 #'
@@ -54,44 +73,72 @@
 #' notify("All tests pass", emoji = "🎉")
 #' notify_success("Deployed", emoji = "🚀")
 #'
+#' notify(
+#'   "Which data set?",
+#'   actions = list(
+#'     "Sample" = function() options(analysis.data = "sample"),
+#'     "Full" = function() options(analysis.data = "full")
+#'   )
+#' )
+#'
 #' @export
-notify <- function(message, type = "default", emoji = NULL) {
+notify <- function(message, type = "default", emoji = NULL, actions = NULL) {
   message <- check_message(message)
   type <- check_type(type)
   emoji <- check_emoji(emoji)
-  notification_create(list(message = message, type = type, emoji = emoji))
+  actions <- check_actions(actions)
+  notification_create(
+    list(message = message, type = type, emoji = emoji),
+    actions
+  )
 }
 
 #' @rdname notify
 #' @export
-notify_info <- function(message, emoji = NULL) {
+notify_info <- function(message, emoji = NULL, actions = NULL) {
   message <- check_message(message)
   emoji <- check_emoji(emoji)
-  notification_create(list(message = message, type = "info", emoji = emoji))
+  actions <- check_actions(actions)
+  notification_create(
+    list(message = message, type = "info", emoji = emoji),
+    actions
+  )
 }
 
 #' @rdname notify
 #' @export
-notify_success <- function(message, emoji = NULL) {
+notify_success <- function(message, emoji = NULL, actions = NULL) {
   message <- check_message(message)
   emoji <- check_emoji(emoji)
-  notification_create(list(message = message, type = "success", emoji = emoji))
+  actions <- check_actions(actions)
+  notification_create(
+    list(message = message, type = "success", emoji = emoji),
+    actions
+  )
 }
 
 #' @rdname notify
 #' @export
-notify_warning <- function(message, emoji = NULL) {
+notify_warning <- function(message, emoji = NULL, actions = NULL) {
   message <- check_message(message)
   emoji <- check_emoji(emoji)
-  notification_create(list(message = message, type = "warning", emoji = emoji))
+  actions <- check_actions(actions)
+  notification_create(
+    list(message = message, type = "warning", emoji = emoji),
+    actions
+  )
 }
 
 #' @rdname notify
 #' @export
-notify_error <- function(message, emoji = NULL) {
+notify_error <- function(message, emoji = NULL, actions = NULL) {
   message <- check_message(message)
   emoji <- check_emoji(emoji)
-  notification_create(list(message = message, type = "error", emoji = emoji))
+  actions <- check_actions(actions)
+  notification_create(
+    list(message = message, type = "error", emoji = emoji),
+    actions
+  )
 }
 
 # The types of version 1 of the protocol that notify() takes. "in-progress"
@@ -109,13 +156,72 @@ notification_target <- "r-jupyter.notifications"
 notification_protocol_version <- 1L
 
 # Creates a notification from its fields, and returns its id, invisibly.
-notification_create <- function(fields) {
+# With actions, the comm stays open until the frontend answers.
+notification_create <- function(fields, actions = NULL) {
   id <- notification_id()
+  if (length(actions) > 0) {
+    fields$actions <- unname(Map(
+      function(id, label) list(id = id, label = label),
+      as.character(seq_along(actions)),
+      names(actions)
+    ))
+  }
   comm <- notification_open(id, compact(fields))
-  if (!is.null(comm)) {
+  if (is.null(comm)) {
+    return(invisible(id))
+  }
+  if (length(actions) == 0) {
     comm$close()
+  } else {
+    comm$on_message(notification_on_answer(comm, actions))
   }
   invisible(id)
+}
+
+# The handler of the frontend's answer to a notification with actions
+# (PROTOCOL.md, "Actions"): the first answer dismisses the notification
+# everywhere, closes the comm, and runs the action's function.
+notification_on_answer <- function(comm, actions) {
+  answered <- FALSE
+  function(message) {
+    data <- message$content$data
+    method <- data$method
+    if (answered || !rlang::is_string(method)) {
+      return(invisible())
+    }
+    action <- NULL
+    if (identical(method, "action")) {
+      if (!rlang::is_string(data$id)) {
+        return(invisible())
+      }
+      index <- match(data$id, as.character(seq_along(actions)))
+      if (is.na(index)) {
+        return(invisible())
+      }
+      action <- actions[[index]]
+    } else if (!identical(method, "dismissed")) {
+      return(invisible())
+    }
+    answered <<- TRUE
+    comm$send(data = list(method = "dismiss"))
+    comm$close()
+    if (!is.null(action)) {
+      notification_run(action)
+    }
+    invisible()
+  }
+}
+
+# Runs an action's function. It runs between cells, where an error has no
+# cell to show in: it shows as a notification.
+notification_run <- function(action) {
+  tryCatch(
+    action(),
+    error = function(error) {
+      notify_error(cli::ansi_strip(conditionMessage(error)))
+    }
+  )
+  invisible()
 }
 
 # Opens the comm of a new notification, and returns it. Without comms, or
@@ -157,6 +263,37 @@ notification_fallback <- function(fields) {
     class = "jupyter_notification",
     notification_type = fields$type
   )
+}
+
+# Returns the actions as a named list of functions, or NULL for none.
+check_actions <- function(actions, call = rlang::caller_env()) {
+  if (is.null(actions) || length(actions) == 0 && is.list(actions)) {
+    return(NULL)
+  }
+  labels <- names(actions)
+  if (
+    !is.list(actions) ||
+      is.object(actions) ||
+      !all(vapply(actions, is.function, logical(1)))
+  ) {
+    cli::cli_abort(
+      "{.arg actions} must be a named list of functions, not {.obj_type_friendly {actions}}.",
+      call = call
+    )
+  }
+  if (is.null(labels) || anyNA(labels) || any(labels == "")) {
+    cli::cli_abort(
+      "Each of {.arg actions} must have a name: the label of its button.",
+      call = call
+    )
+  }
+  if (anyDuplicated(labels)) {
+    cli::cli_abort(
+      "The names of {.arg actions} must be unique: {.val {labels[duplicated(labels)]}} is repeated.",
+      call = call
+    )
+  }
+  actions
 }
 
 # Returns the message as a plain string: a class such as AsIs, from I(),

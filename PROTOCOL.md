@@ -75,6 +75,7 @@ R opens the comm with:
 | `type` | string | Optional, `"default"` when absent. One of the types below. A frontend shows an unknown type as `"default"`. |
 | `progress` | number | Optional. Between 0 and 1, for a notification of type `"in-progress"`. Absent when the progress is unknown. |
 | `emoji` | string | Optional. An emoji to show with the message, for example `"🎉"`: the emoji itself, not its name, at most 16 UTF-16 code units. A frontend that can't show it shows the message alone. |
+| `actions` | array | Optional. Buttons to show with the notification, each `{"id": "1", "label": "Prefer dplyr"}`, in order. See [Actions](#actions). |
 
 | Type | Meaning |
 | --- | --- |
@@ -110,8 +111,36 @@ A frontend identifies a notification by its kernel and its id: when
 several connections to the same kernel receive the same notification, as a
 notebook and a console in the same JupyterLab page do, it shows it once.
 
-## Planned
+### Actions
 
-Not part of version 1 yet, and subject to change: the frontend tells R that
-the user dismissed a notification, or clicked one of its actions. Frontend
-messages reach R only between cells.
+A notification with `actions` asks the user to choose. R keeps its comm
+open, and runs the code it holds for an action when the user clicks it: the
+frontend only says which one, never what to run.
+
+When the user clicks an action, the frontend dismisses the notification and
+sends, on its comm:
+
+```json
+{"method": "action", "id": "1"}
+```
+
+When the user dismisses the notification without clicking an action, it
+sends:
+
+```json
+{"method": "dismissed"}
+```
+
+R handles either once: it sends `{"method": "dismiss"}`, so that every
+other frontend removes the notification too, closes the comm, and, for an
+action, runs its code. It ignores what comes after, and an action id it
+doesn't know.
+
+- **Frontend messages reach R between cells.** An action clicked while a
+  cell runs runs after it.
+- **A frontend that doesn't know `actions`** shows the notification without
+  them, and never answers: R keeps the comm, and the code of its actions,
+  for the session. Adding `actions` didn't need a new version, as fields a
+  side doesn't know are ignored.
+- **A frontend shows actions only for a notification it received.** A page
+  opened later doesn't show the notification at all.
