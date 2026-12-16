@@ -1,0 +1,20 @@
+url: https://r-jupyter.github.io/jupyter.notifications/
+
+# The look, the navigation bar and the footer of every r-jupyter site:
+# https://github.com/r-jupyter/jupyter.pkgdown
+template:
+  package: jupyter.pkgdown
+  bootstrap: 5
+
+reference:
+  - title: Notifications
+    desc: Show notifications in the Jupyter frontend, while code runs.
+    contents:
+      - notify
+      - notify_progress
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - articles/extension

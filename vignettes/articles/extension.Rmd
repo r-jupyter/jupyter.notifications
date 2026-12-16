@@ -1,0 +1,48 @@
+---
+title: "The JupyterLab extension"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+jupyter.notifications sends notifications from R, where the kernel runs.
+[jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications),
+a JupyterLab extension, shows them where JupyterLab runs, with JupyterLab's
+own notifications. They show while the cell is still running, and leave
+nothing in the notebook:
+
+```{r, echo = FALSE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/notifications.png",
+  alt = "Notifications from R in JupyterLab: a success, a warning, an info and one with an emoji, stacked at the bottom right"
+)
+```
+
+## Both sides
+
+```{r, echo = FALSE}
+jupyter.pkgdown::extension_card("jupyter.notifications")
+```
+
+`jupyter::jupyter_sitrep()` checks both sides from a notebook: whether the
+package is installed where the kernel runs, and whether JupyterLab announced
+the capability, with a protocol the package speaks.
+
+## Without the extension
+
+- **In a frontend without the extension**, the notification is not shown,
+  and R code runs the same. With the
+  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
+  plugin, frontends tell the kernel what they support: when none of them
+  shows notifications, `notify()` signals a message instead, as outside a
+  kernel. Without it, R can't tell whether a frontend showed it.
+- **Outside a kernel**, as in a terminal, `notify()` signals the
+  notification as a message of class `jupyter_notification`.
+
+## The protocol
+
+R and the extension talk over a comm, `r-jupyter.notifications`, with a
+versioned protocol that doesn't depend on R or on JupyterLab: other kernels
+and other frontends can speak it. This package defines it, in
+[PROTOCOL.md](../PROTOCOL.html).
