@@ -1,5 +1,9 @@
 # jupyter.notifications 0.0.0.9000
 
+* The package declares its feature in its `DESCRIPTION`, with the
+  `Config/jupyter/*` fields: `jupyter::jupyter_sitrep()` reports notifications from
+  them, and `jupyter.pkgdown::extension_card()` shows them.
+
 * `notify()` shows a notification in the Jupyter frontend, over the
   `r-jupyter.notifications` comm, version 1 of the protocol (`PROTOCOL.md`).
 

@@ -29,5 +29,9 @@ Suggests:
 Remotes:
     r-jupyter/hera
 Config/testthat/edition: 3
+Config/jupyter/feature: Notifications
+Config/jupyter/capability: r-jupyter.notifications
+Config/jupyter/protocols: 1
+Config/jupyter/extension: jupyterlab-r-notifications
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
