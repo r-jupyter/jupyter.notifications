@@ -21,7 +21,8 @@
 #'
 #' Elsewhere, as in a terminal or a kernel without comms, `notify()` signals
 #' the notification as a message of class `jupyter_notification`, so that it
-#' isn't lost. The condition's `notification_type` field is its type.
+#' isn't lost. The condition's `notification_type` field is its type, and
+#' its message starts with the emoji.
 #'
 #' The frontend decides how each type looks, and for how long it shows.
 #'
@@ -29,8 +30,10 @@
 #'   text: Markdown and HTML are shown as they are. Frontends may shorten
 #'   long messages.
 #' @param type The type of notification: `"default"`, `"info"`,
-#'   `"success"`, `"warning"`, `"error"`, or `"peacock"`, for something to
-#'   show off. Frontends without a peacock show it as `"default"`.
+#'   `"success"`, `"warning"` or `"error"`.
+#' @param emoji An emoji to show with the notification, or its name in
+#'   Unicode, as `"peacock"` or `"thumbs up"` (with `_` for spaces if you
+#'   like), or `NULL` for none. Frontends show it before the message.
 #'
 #' @returns The id of the notification, invisibly.
 #'
@@ -43,41 +46,47 @@
 #' notify_warning("Missing observations")
 #' notify_error("Computation failed")
 #'
-#' notify("All tests pass", type = "peacock")
+#' notify("All tests pass", emoji = "peacock")
+#' notify_success("Deployed", emoji = "rocket")
 #'
 #' @export
-notify <- function(message, type = "default") {
+notify <- function(message, type = "default", emoji = NULL) {
   message <- check_message(message)
   type <- check_type(type)
-  notification_create(list(message = message, type = type))
+  emoji <- check_emoji(emoji)
+  notification_create(list(message = message, type = type, emoji = emoji))
 }
 
 #' @rdname notify
 #' @export
-notify_info <- function(message) {
+notify_info <- function(message, emoji = NULL) {
   message <- check_message(message)
-  notification_create(list(message = message, type = "info"))
+  emoji <- check_emoji(emoji)
+  notification_create(list(message = message, type = "info", emoji = emoji))
 }
 
 #' @rdname notify
 #' @export
-notify_success <- function(message) {
+notify_success <- function(message, emoji = NULL) {
   message <- check_message(message)
-  notification_create(list(message = message, type = "success"))
+  emoji <- check_emoji(emoji)
+  notification_create(list(message = message, type = "success", emoji = emoji))
 }
 
 #' @rdname notify
 #' @export
-notify_warning <- function(message) {
+notify_warning <- function(message, emoji = NULL) {
   message <- check_message(message)
-  notification_create(list(message = message, type = "warning"))
+  emoji <- check_emoji(emoji)
+  notification_create(list(message = message, type = "warning", emoji = emoji))
 }
 
 #' @rdname notify
 #' @export
-notify_error <- function(message) {
+notify_error <- function(message, emoji = NULL) {
   message <- check_message(message)
-  notification_create(list(message = message, type = "error"))
+  emoji <- check_emoji(emoji)
+  notification_create(list(message = message, type = "error", emoji = emoji))
 }
 
 # The types of version 1 of the protocol that notify() takes. "in-progress"
@@ -87,8 +96,7 @@ notification_types <- c(
   "info",
   "success",
   "warning",
-  "error",
-  "peacock"
+  "error"
 )
 
 # The comm target and the version of the protocol, PROTOCOL.md.
@@ -98,7 +106,7 @@ notification_protocol_version <- 1L
 # Creates a notification from its fields, and returns its id, invisibly.
 notification_create <- function(fields) {
   id <- notification_id()
-  comm <- notification_open(id, fields)
+  comm <- notification_open(id, compact(fields))
   if (!is.null(comm)) {
     comm$close()
   }
@@ -126,7 +134,7 @@ notification_open <- function(id, fields) {
 # catch by its class.
 notification_fallback <- function(fields) {
   rlang::inform(
-    fields$message,
+    paste(c(fields$emoji, fields$message), collapse = " "),
     class = "jupyter_notification",
     notification_type = fields$type
   )

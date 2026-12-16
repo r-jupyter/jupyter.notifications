@@ -138,3 +138,14 @@ test_that("updates send plain strings", {
   expect_identical(sent[[2]]$data$message, "Fitted")
   expect_identical(sent[[2]]$data$type, "success")
 })
+
+test_that("updates can change the emoji", {
+  kernel <- hera::local_mock_kernel()
+
+  n <- notify_progress("Fitting", emoji = "hourglass_not_done")
+  n$update("Fitted", type = "success", emoji = "check mark button")
+
+  sent <- progress_messages(kernel, n)
+  expect_equal(sent[[1]]$data$emoji, "\u23F3")
+  expect_equal(sent[[2]]$data$emoji, "\u2705")
+})

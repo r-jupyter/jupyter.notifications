@@ -4,10 +4,10 @@
 #' `notify_progress()` shows a notification of type `"in-progress"`, and
 #' returns a handle to update it while the computation goes:
 #'
-#' * `$update(message = NULL, type = NULL, progress = NULL)` changes the
-#'   notification: its message, its type (for example `"success"` when the
-#'   computation is done, see [notify()]), or its progress. Arguments left
-#'   `NULL` are unchanged. Returns the handle, invisibly.
+#' * `$update(message = NULL, type = NULL, progress = NULL, emoji = NULL)`
+#'   changes the notification: its message, its type (for example
+#'   `"success"` when the computation is done, see [notify()]), its progress
+#'   or its emoji. Arguments left `NULL` are unchanged. Returns the handle, invisibly.
 #' * `$dismiss()` removes the notification.
 #' * `$id` is the notification's id.
 #'
@@ -16,7 +16,7 @@
 #' keeps its comm for the session.
 #'
 #' Without comms, as outside a kernel, the notification and the updates that
-#' change its message or type are signalled as messages of class
+#' change its message, type or emoji are signalled as messages of class
 #' `jupyter_notification` (see [notify()]); progress alone is not.
 #'
 #' @inheritParams notify
@@ -36,12 +36,16 @@
 #' n$dismiss()
 #'
 #' @export
-notify_progress <- function(message, progress = NULL) {
+notify_progress <- function(message, progress = NULL, emoji = NULL) {
   message <- check_message(message)
   check_progress(progress)
-  NotificationHandle$new(
-    list(message = message, type = "in-progress", progress = progress)
-  )
+  emoji <- check_emoji(emoji)
+  NotificationHandle$new(list(
+    message = message,
+    type = "in-progress",
+    progress = progress,
+    emoji = emoji
+  ))
 }
 
 NotificationHandle <- R6::R6Class(
@@ -54,7 +58,12 @@ NotificationHandle <- R6::R6Class(
       private$comm <- notification_open(private$.id, fields)
     },
 
-    update = function(message = NULL, type = NULL, progress = NULL) {
+    update = function(
+      message = NULL,
+      type = NULL,
+      progress = NULL,
+      emoji = NULL
+    ) {
       private$check_active()
       if (!is.null(message)) {
         message <- check_message(message)
@@ -63,14 +72,16 @@ NotificationHandle <- R6::R6Class(
         type <- check_type(type, c(notification_types, "in-progress"))
       }
       check_progress(progress)
+      emoji <- check_emoji(emoji)
 
       fields <- compact(list(
         message = message,
         type = type,
-        progress = progress
+        progress = progress,
+        emoji = emoji
       ))
       if (is.null(private$comm)) {
-        if (!is.null(message) || !is.null(type)) {
+        if (!is.null(message) || !is.null(type) || !is.null(emoji)) {
           private$fallback <- utils::modifyList(private$fallback, fields)
           notification_fallback(private$fallback)
         }

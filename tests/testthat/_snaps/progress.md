@@ -27,7 +27,7 @@
       n$update(type = "fireworks")
     Condition
       Error in `n$update()`:
-      ! `type` must be one of "default", "info", "success", "warning", "error", "peacock", or "in-progress", not "fireworks".
+      ! `type` must be one of "default", "info", "success", "warning", "error", or "in-progress", not "fireworks".
     Code
       n$update(message = 1)
     Condition

@@ -135,13 +135,44 @@ test_that("the type must be one of the protocol's", {
   })
 })
 
-test_that("notify() has a peacock", {
+test_that("notify() sends an emoji, by name or as it is", {
   kernel <- hera::local_mock_kernel()
 
-  notify("All tests pass", type = "peacock")
+  notify("All tests pass", emoji = "peacock")
+  notify_success("Up", emoji = "thumbs_up")
+  notify("Party", emoji = "\U1F389")
+  notify("Plain")
 
-  comm <- kernel$comms("r-jupyter.notifications")[[1]]
-  expect_equal(kernel$sent(comm)[[1]]$data$type, "peacock")
+  sent <- lapply(
+    kernel$comms("r-jupyter.notifications"),
+    function(comm) kernel$sent(comm)[[1]]$data
+  )
+  emoji <- vapply(sent, function(data) data$emoji %||% "", character(1))
+  names(emoji) <- vapply(sent, function(data) data$message, character(1))
+  expect_equal(
+    emoji[c("All tests pass", "Up", "Party", "Plain")],
+    c(
+      "All tests pass" = "\U1F99A",
+      Up = "\U1F44D",
+      Party = "\U1F389",
+      Plain = ""
+    )
+  )
+})
+
+test_that("the emoji must be one, or the name of one", {
+  expect_snapshot(error = TRUE, {
+    notify("m", emoji = "pecock")
+    notify("m", emoji = "not an emoji at all")
+    notify("m", emoji = c("peacock", "rocket"))
+  })
+})
+
+test_that("the fallback message starts with the emoji", {
+  hera::local_mock_kernel(capabilities = character())
+
+  condition <- rlang::catch_cnd(notify("Shiny", emoji = "peacock"), "message")
+  expect_equal(conditionMessage(condition), "\U1F99A Shiny")
 })
 
 test_that("the message is sent as a plain string", {

@@ -8,15 +8,15 @@
 \alias{notify_error}
 \title{Show a notification}
 \usage{
-notify(message, type = "default")
+notify(message, type = "default", emoji = NULL)
 
-notify_info(message)
+notify_info(message, emoji = NULL)
 
-notify_success(message)
+notify_success(message, emoji = NULL)
 
-notify_warning(message)
+notify_warning(message, emoji = NULL)
 
-notify_error(message)
+notify_error(message, emoji = NULL)
 }
 \arguments{
 \item{message}{The text of the notification, a single string. Plain
@@ -24,8 +24,11 @@ text: Markdown and HTML are shown as they are. Frontends may shorten
 long messages.}
 
 \item{type}{The type of notification: \code{"default"}, \code{"info"},
-\code{"success"}, \code{"warning"}, \code{"error"}, or \code{"peacock"}, for something to
-show off. Frontends without a peacock show it as \code{"default"}.}
+\code{"success"}, \code{"warning"} or \code{"error"}.}
+
+\item{emoji}{An emoji to show with the notification, or its name in
+Unicode, as \code{"peacock"} or \code{"thumbs up"} (with \verb{_} for spaces if you
+like), or \code{NULL} for none. Frontends show it before the message.}
 }
 \value{
 The id of the notification, invisibly.
@@ -51,7 +54,8 @@ the extension doesn't show it, and R can't tell.
 
 Elsewhere, as in a terminal or a kernel without comms, \code{notify()} signals
 the notification as a message of class \code{jupyter_notification}, so that it
-isn't lost. The condition's \code{notification_type} field is its type.
+isn't lost. The condition's \code{notification_type} field is its type, and
+its message starts with the emoji.
 
 The frontend decides how each type looks, and for how long it shows.
 }
@@ -64,6 +68,7 @@ notify_success("Computation complete")
 notify_warning("Missing observations")
 notify_error("Computation failed")
 
-notify("All tests pass", type = "peacock")
+notify("All tests pass", emoji = "peacock")
+notify_success("Deployed", emoji = "rocket")
 
 }

@@ -74,12 +74,12 @@ R opens the comm with:
 | `message` | string | The text to show. Plain text, not Markdown or HTML. |
 | `type` | string | Optional, `"default"` when absent. One of the types below. A frontend shows an unknown type as `"default"`. |
 | `progress` | number | Optional. Between 0 and 1, for a notification of type `"in-progress"`. Absent when the progress is unknown. |
+| `emoji` | string | Optional. An emoji to show with the message, for example `"🦚"`: the emoji itself, not its name. R resolves names. A frontend that can't show it shows the message alone. |
 
 | Type | Meaning |
 | --- | --- |
 | `"default"`, `"info"`, `"success"`, `"warning"`, `"error"` | What the name says. |
 | `"in-progress"` | Something R is doing, which R will update. |
-| `"peacock"` | Something to show off. Frontends that have no peacock show it as `"default"`. |
 
 ### Updating a notification
 
@@ -89,7 +89,7 @@ R sends a message on the notification's comm:
 {"method": "update", "message": "Models fitted", "type": "success"}
 ```
 
-Each of `message`, `type` and `progress` is optional: the fields present
+Each of `message`, `type`, `progress` and `emoji` is optional: the fields present
 replace the notification's. A frontend that didn't receive the creation,
 such as a page opened later, ignores the update.
 

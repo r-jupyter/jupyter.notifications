@@ -4,7 +4,7 @@
 \alias{notify_progress}
 \title{Show the progress of a computation}
 \usage{
-notify_progress(message, progress = NULL)
+notify_progress(message, progress = NULL, emoji = NULL)
 }
 \arguments{
 \item{message}{The text of the notification, a single string. Plain
@@ -13,6 +13,10 @@ long messages.}
 
 \item{progress}{The progress, between 0 and 1, or \code{NULL} when it is
 unknown.}
+
+\item{emoji}{An emoji to show with the notification, or its name in
+Unicode, as \code{"peacock"} or \code{"thumbs up"} (with \verb{_} for spaces if you
+like), or \code{NULL} for none. Frontends show it before the message.}
 }
 \value{
 A handle to the notification, an object of class
@@ -22,10 +26,10 @@ A handle to the notification, an object of class
 \code{notify_progress()} shows a notification of type \code{"in-progress"}, and
 returns a handle to update it while the computation goes:
 \itemize{
-\item \verb{$update(message = NULL, type = NULL, progress = NULL)} changes the
-notification: its message, its type (for example \code{"success"} when the
-computation is done, see \code{\link[=notify]{notify()}}), or its progress. Arguments left
-\code{NULL} are unchanged. Returns the handle, invisibly.
+\item \verb{$update(message = NULL, type = NULL, progress = NULL, emoji = NULL)}
+changes the notification: its message, its type (for example
+\code{"success"} when the computation is done, see \code{\link[=notify]{notify()}}), its progress
+or its emoji. Arguments left \code{NULL} are unchanged. Returns the handle, invisibly.
 \item \verb{$dismiss()} removes the notification.
 \item \verb{$id} is the notification's id.
 }
@@ -35,7 +39,7 @@ the frontend until \verb{$dismiss()}: a notification that is never dismissed
 keeps its comm for the session.
 
 Without comms, as outside a kernel, the notification and the updates that
-change its message or type are signalled as messages of class
+change its message, type or emoji are signalled as messages of class
 \code{jupyter_notification} (see \code{\link[=notify]{notify()}}); progress alone is not.
 }
 \examples{
