@@ -10,12 +10,14 @@ jupyter.notifications sends notifications from R, where the kernel runs.
 [jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications),
 a JupyterLab extension, shows them where JupyterLab runs, with JupyterLab's
 own notifications. They show while the cell is still running, and leave
-nothing in the notebook:
+nothing in the notebook. [A tour of notifications](tour.html) shows
+what they can do:
 
 ```{r, echo = FALSE}
 jupyter.pkgdown::jupyterlab_screenshot(
-  "figures/notifications.png",
-  alt = "Notifications from R in JupyterLab: a success, a warning, an info and one with an emoji, stacked at the bottom right"
+  "figures/types-light.png",
+  dark = "figures/types-dark.png",
+  alt = "Notifications from R in JupyterLab, stacked at the bottom right of a notebook: one of each type, and two with an emoji"
 )
 ```
 

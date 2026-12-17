@@ -52,3 +52,12 @@ https://r-jupyter.github.io/jupyter.notifications/, built by pkgdown with the r-
 template, [jupyter.pkgdown](https://github.com/r-jupyter/jupyter.pkgdown),
 and published by the pkgdown workflow from main. `_pkgdown.yml` holds only
 what is this package's own: its URL, reference sections and articles. The article `vignettes/articles/extension.Rmd` explains how the package relates to its JupyterLab extension, with `jupyter.pkgdown::extension_card()`; it is on the site, not in the package.
+
+The article `vignettes/articles/tour.Rmd` goes through the extension's
+example notebook. Its screenshots, in `vignettes/articles/figures/`, in
+JupyterLab's light and dark themes, are taken from that notebook by the
+extension's preview, in a checkout of
+[jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications):
+`MEDIA_DIR=<this package>/vignettes/articles/figures pixi run media`. Take
+them again there, rather than by hand, when the notebook or how
+notifications look changes.
