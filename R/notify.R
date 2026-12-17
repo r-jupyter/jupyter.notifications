@@ -166,12 +166,6 @@ notification_create <- function(fields, actions = NULL) {
       as.character(seq_along(actions)),
       names(actions)
     ))
-    # Registered again for each notification: the kernel replaces it, and
-    # a kernel that restarted, or a mock kernel, has none.
-    hera::comm_register_target(
-      notification_answer_target,
-      notification_on_answer
-    )
   }
   comm <- notification_open(id, compact(fields))
   if (is.null(comm)) {
@@ -180,6 +174,12 @@ notification_create <- function(fields, actions = NULL) {
   if (length(actions) == 0) {
     comm$close()
   } else {
+    # Registered again for each notification: the kernel replaces it, and
+    # a kernel that restarted, or a mock kernel, has none.
+    hera::comm_register_target(
+      notification_answer_target,
+      notification_on_answer
+    )
     assign(
       id,
       list(comm = comm, actions = actions),

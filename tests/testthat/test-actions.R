@@ -169,3 +169,23 @@ test_that("actions are checked", {
     notify("x", actions = list(a = function() NULL, a = function() NULL))
   })
 })
+
+test_that("without comms, a notification with actions is a message", {
+  hera::local_mock_kernel(capabilities = character())
+
+  expect_message(
+    notify("Which?", actions = list(a = function() NULL)),
+    "Which?",
+    class = "jupyter_notification"
+  )
+})
+
+test_that("outside a kernel, a notification with actions is a message", {
+  skip_if(hera::is_xeusr())
+
+  expect_message(
+    notify("Which?", actions = list(a = function() NULL)),
+    "Which?",
+    class = "jupyter_notification"
+  )
+})
