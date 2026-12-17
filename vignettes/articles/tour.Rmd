@@ -1,0 +1,157 @@
+---
+title: "A tour of notifications"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+A cell's output shows what R returns, once the cell is done. A notification
+shows elsewhere: in JupyterLab's own notifications, at the bottom right of
+the window, while the cell still runs, and it leaves nothing in the
+notebook. It suits what R wants to say along the way, such as how far a
+computation got, or a question.
+
+This article goes through
+[examples/notifications.ipynb](https://github.com/r-jupyter/jupyterlab-r-notifications/blob/main/examples/notifications.ipynb),
+the tour of
+[jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications),
+the JupyterLab extension that shows them. Its screenshots were taken from
+that notebook, in JupyterLab, with the xeus-r kernel.
+
+## Types and emoji
+
+`notify()` shows a notification. Its `type` says what kind of news it is,
+and `notify_info()`, `notify_success()`, `notify_warning()` and
+`notify_error()` are shortcuts. An emoji shows before the message:
+
+```{r}
+library(jupyter.notifications)
+
+notify_info("Starting computation")
+notify_success("Computation complete")
+notify_warning("Missing observations")
+notify_error("Computation failed")
+
+notify("All tests pass", emoji = "🎉")
+notify_success("Deployed", emoji = "🚀")
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/types-light.png",
+  dark = "figures/types-dark.png",
+  alt = "Six notifications stacked at the bottom right of a notebook: Deployed with a rocket, All tests pass with a party popper, Computation failed, Missing observations, Computation complete and Starting computation, each with the colour of its type"
+)
+```
+
+JupyterLab decides how each type looks, and for how long it shows: a
+notification goes away after a few seconds, and an error stays until it is
+dismissed. All of them stay in JupyterLab's notification centre, in the
+status bar.
+
+## Progress
+
+`notify_progress()` shows a notification that the code updates as it goes,
+and returns a handle to do so. `$update()` changes its progress, its
+message or its type, and `$dismiss()` removes it:
+
+```{r}
+n <- notify_progress("Fitting models")
+for (i in 1:10) {
+  Sys.sleep(0.5)
+  n$update(progress = i / 10)
+}
+n$update("Models fitted", type = "success", emoji = "✅")
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/progress-light.png",
+  dark = "figures/progress-dark.png",
+  alt = "A notebook whose cell is still running, and a notification at the bottom right: Fitting models (60%)"
+)
+```
+
+The notification changes while the cell runs: the cell's output can't, as
+it shows once the cell is done.
+
+```{r}
+n$dismiss()
+```
+
+## Asking the user to choose
+
+With `actions`, a notification asks a question, with a button for each
+answer. `actions` is a named list of functions: the names are the labels
+of the buttons, and the function of the button the user clicks runs in the
+R session:
+
+```{r}
+notify_warning(
+  "Which data set should the analysis use?",
+  actions = list(
+    "Sample" = function() options(analysis.data = "sample"),
+    "Full" = function() options(analysis.data = "full")
+  )
+)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/actions-light.png",
+  dark = "figures/actions-dark.png",
+  alt = "A notification at the bottom right of a notebook asks: Which data set should the analysis use? It has two buttons, Sample and Full"
+)
+```
+
+Clicking **Full** sets the option, which the next cell shows:
+
+```{r}
+getOption("analysis.data")
+#> [1] "full"
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/actions-chosen-light.png",
+  dark = "figures/actions-chosen-dark.png",
+  alt = "The notification is gone, and the cell getOption(\"analysis.data\") shows [1] \"full\""
+)
+```
+
+- **R keeps the functions.** JupyterLab only says which button was
+  clicked, or that the notification was dismissed: what runs is what the
+  code that asked gave.
+- **The function runs between cells**, after the cell that runs, if any.
+  What it returns is ignored, and an error in it shows as an error
+  notification, as there is no cell to show it in.
+- **The first answer counts.** The notification goes away in every page
+  that shows it, as in a notebook and a console on the same kernel, or in
+  two browser tabs.
+- **A notification is not a cell.** It goes away with the session, and
+  leaves nothing in the notebook: a choice that matters to the notebook's
+  result belongs in its code, as the cell after it does here.
+
+## Without JupyterLab
+
+Where nothing shows notifications, as in a terminal, `notify()` signals the
+notification as a message, of class `jupyter_notification`, and a
+notification with actions never runs them. [The JupyterLab
+extension](extension.html) says more about frontends without the
+extension.
+
+## Try it yourself
+
+The extension's repository runs the tour on your computer, with xeus-r,
+hera, this package and the extension, all inside one folder, with
+[pixi](https://pixi.sh):
+
+```bash
+git clone https://github.com/r-jupyter/jupyterlab-r-notifications
+cd jupyterlab-r-notifications
+pixi run preview
+```
+
+`pixi run media`, in the same folder, takes the screenshots of this
+article again.
