@@ -75,6 +75,7 @@ R opens the comm with:
 | `type` | string | Optional, `"default"` when absent. One of the types below. A frontend shows an unknown type as `"default"`. |
 | `progress` | number | Optional. Between 0 and 1, for a notification of type `"in-progress"`. Absent when the progress is unknown. |
 | `emoji` | string | Optional. An emoji to show with the message, for example `"🎉"`: the emoji itself, not its name, at most 16 UTF-16 code units. A frontend that can't show it shows the message alone. |
+| `actions` | array | Optional. Buttons to show with the notification, each `{"id": "1", "label": "Prefer dplyr"}`, in order. See [Actions](#actions). |
 
 | Type | Meaning |
 | --- | --- |
@@ -110,8 +111,60 @@ A frontend identifies a notification by its kernel and its id: when
 several connections to the same kernel receive the same notification, as a
 notebook and a console in the same JupyterLab page do, it shows it once.
 
-## Planned
+### Actions
 
-Not part of version 1 yet, and subject to change: the frontend tells R that
-the user dismissed a notification, or clicked one of its actions. Frontend
-messages reach R only between cells.
+A notification with `actions` asks the user to choose. R keeps the code to
+run for each action: the frontend only says which one the user clicked,
+never what to run.
+
+Each action is `{"id": "1", "label": "Prefer dplyr"}`: `id` a non-empty
+string, unique among the actions of the notification, and `label` the
+non-empty text of its button. A frontend ignores an action that isn't, and
+the later actions with an `id` already seen. A notification left without
+actions is shown as one without them, and never answered.
+
+#### Answers
+
+The frontend answers by opening a comm of its own to the target
+`r-jupyter.notifications.answer`, with:
+
+```json
+{"version": 1, "method": "action", "notification": "a1b2c3-4", "action": "1"}
+```
+
+when the user clicks an action, after which the frontend removes the
+notification, or with:
+
+```json
+{"version": 1, "method": "dismissed", "notification": "a1b2c3-4"}
+```
+
+when the user dismisses the notification without clicking an action.
+`notification` is the notification's `id`. It answers once per
+notification.
+
+The answer doesn't go on the notification's comm: every frontend shares
+that comm, and one without the extension closes it, after which the kernel
+drops what is sent on it. A comm opened by a frontend reaches the kernel
+alone.
+
+R closes the answer's comm. It handles the first answer to a notification
+only: it sends `{"method": "dismiss"}` on the notification's comm, so that
+every other frontend removes it too, closes that comm, and, for an action,
+runs its code. It ignores later answers, and answers whose `version`,
+`notification` or `action` it doesn't know.
+
+- **Frontend messages reach R between cells.** An action clicked while a
+  cell runs runs after it.
+- **If a frontend without the extension closed the notification's comm,**
+  R can't dismiss the notification in the other frontends. They keep
+  showing it, and R ignores their answers.
+- **A frontend that doesn't know `actions`** shows the notification without
+  them, and never answers: R keeps the code of its actions for the session.
+  Adding `actions` didn't need a new version, as fields a side doesn't know
+  are ignored.
+- **A frontend shows actions only for a notification it received.** A page
+  opened later doesn't show the notification at all.
+- **Answers are for the R session that sent the notification.** After a
+  restart, R knows none of them: a frontend removes the notifications with
+  actions of a kernel that restarts or shuts down.

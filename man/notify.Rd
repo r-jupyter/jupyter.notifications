@@ -8,15 +8,15 @@
 \alias{notify_error}
 \title{Show a notification}
 \usage{
-notify(message, type = "default", emoji = NULL)
+notify(message, type = "default", emoji = NULL, actions = NULL)
 
-notify_info(message, emoji = NULL)
+notify_info(message, emoji = NULL, actions = NULL)
 
-notify_success(message, emoji = NULL)
+notify_success(message, emoji = NULL, actions = NULL)
 
-notify_warning(message, emoji = NULL)
+notify_warning(message, emoji = NULL, actions = NULL)
 
-notify_error(message, emoji = NULL)
+notify_error(message, emoji = NULL, actions = NULL)
 }
 \arguments{
 \item{message}{The text of the notification, a single string. Plain
@@ -28,6 +28,10 @@ long messages.}
 
 \item{emoji}{An emoji to show with the notification, as \code{"🎉"}, or
 \code{NULL} for none. Frontends show it before the message.}
+
+\item{actions}{\code{NULL}, or a named list of functions without arguments:
+the names are the labels of the buttons, in order, and each function
+runs when its button is clicked. See the section \emph{Actions}.}
 }
 \value{
 The id of the notification, invisibly.
@@ -64,6 +68,22 @@ its message starts with the emoji.
 
 The frontend decides how each type looks, and for how long it shows.
 }
+\section{Actions}{
+With \code{actions}, the notification shows a button for each, and asks the
+user to choose: clicking one runs its function, in the R session, and
+dismisses the notification. R holds the functions: the frontend only
+says which button was clicked.
+
+The function runs between cells, after the cell that is running, if any.
+What it returns is ignored. An error in it is shown as a notification of
+type \code{"error"}.
+
+A notification with actions stays until the user clicks one or dismisses
+it. Its functions are kept until then, or for the session with a frontend
+that doesn't show actions. Without comms, there is nothing to click: the
+notification is a message, as above, and the functions never run.
+}
+
 \examples{
 notify("Hello, JupyterLab!")
 notify("Data imported", type = "success")
@@ -75,5 +95,13 @@ notify_error("Computation failed")
 
 notify("All tests pass", emoji = "🎉")
 notify_success("Deployed", emoji = "🚀")
+
+notify(
+  "Which data set?",
+  actions = list(
+    "Sample" = function() options(analysis.data = "sample"),
+    "Full" = function() options(analysis.data = "full")
+  )
+)
 
 }

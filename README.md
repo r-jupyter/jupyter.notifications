@@ -49,6 +49,20 @@ n$update("Models fitted", type = "success")
 n$dismiss()
 ```
 
+With `actions`, a notification asks the user to choose, with a button for
+each. Clicking one runs its function in the R session, between cells; the
+frontend only says which button was clicked:
+
+```r
+notify_warning(
+  "Which filter() would you like to use?",
+  actions = list(
+    "Prefer dplyr" = function() conflicted::conflicts_prefer(dplyr::filter),
+    "Prefer stats" = function() conflicted::conflicts_prefer(stats::filter)
+  )
+)
+```
+
 ## Installation
 
 ```r

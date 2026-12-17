@@ -1,5 +1,9 @@
 # jupyter.notifications 0.0.0.9000
 
+* `notify()` and `notify_info()` to `notify_error()` take `actions`, a
+  named list of functions: the notification shows a button for each, and a
+  click runs its function in the R session.
+
 * The package declares its feature in its `DESCRIPTION`, with the
   `Config/jupyter/*` fields: `jupyter::jupyter_sitrep()` reports notifications from
   them, and `jupyter.pkgdown::extension_card()` shows them.
