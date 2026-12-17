@@ -156,7 +156,8 @@ notification_target <- "r-jupyter.notifications"
 notification_protocol_version <- 1L
 
 # Creates a notification from its fields, and returns its id, invisibly.
-# With actions, the comm stays open until the frontend answers.
+# With actions, R keeps the comm, to dismiss the notification once the user
+# answers.
 notification_create <- function(fields, actions = NULL) {
   id <- notification_id()
   if (length(actions) > 0) {
@@ -165,6 +166,12 @@ notification_create <- function(fields, actions = NULL) {
       as.character(seq_along(actions)),
       names(actions)
     ))
+    # Registered again for each notification: the kernel replaces it, and
+    # a kernel that restarted, or a mock kernel, has none.
+    hera::comm_register_target(
+      notification_answer_target,
+      notification_on_answer
+    )
   }
   comm <- notification_open(id, compact(fields))
   if (is.null(comm)) {
@@ -173,43 +180,87 @@ notification_create <- function(fields, actions = NULL) {
   if (length(actions) == 0) {
     comm$close()
   } else {
-    comm$on_message(notification_on_answer(comm, actions))
+    assign(
+      id,
+      list(comm = comm, actions = actions),
+      envir = notification_pending
+    )
   }
   invisible(id)
 }
 
-# The handler of the frontend's answer to a notification with actions
-# (PROTOCOL.md, "Actions"): the first answer dismisses the notification
-# everywhere, closes the comm, and runs the action's function.
-notification_on_answer <- function(comm, actions) {
-  answered <- FALSE
-  function(message) {
-    data <- message$content$data
-    method <- data$method
-    if (answered || !rlang::is_string(method)) {
-      return(invisible())
-    }
-    action <- NULL
-    if (identical(method, "action")) {
-      if (!rlang::is_string(data$id)) {
-        return(invisible())
-      }
-      index <- match(data$id, as.character(seq_along(actions)))
-      if (is.na(index)) {
-        return(invisible())
-      }
-      action <- actions[[index]]
-    } else if (!identical(method, "dismissed")) {
-      return(invisible())
-    }
-    answered <<- TRUE
-    comm$send(data = list(method = "dismiss"))
-    comm$close()
-    if (!is.null(action)) {
-      notification_run(action)
-    }
-    invisible()
+# The notifications with actions that wait for an answer, by id: their comm
+# and their actions.
+notification_pending <- new.env(parent = emptyenv())
+
+# The comm target to which a frontend answers a notification with actions
+# (PROTOCOL.md, "Actions"). The frontend opens a comm of its own: the
+# notification's comm is shared by every frontend, and one without the
+# extension closes it, after which the kernel drops what is sent on it.
+notification_answer_target <- "r-jupyter.notifications.answer"
+
+# Called when a frontend opens a comm to answer. The first answer to a
+# notification dismisses it everywhere, closes its comm, and runs the
+# action's function. Fields are read exactly: `$` would take `methodName`
+# for `method`.
+notification_on_answer <- function(comm, message) {
+  comm$close()
+  data <- message[["content"]][["data"]]
+  if (!is.list(data)) {
+    return(invisible())
   }
+  version <- data[["version"]]
+  method <- data[["method"]]
+  id <- data[["notification"]]
+  if (
+    !is.numeric(version) ||
+      length(version) != 1 ||
+      !isTRUE(version == notification_protocol_version) ||
+      !rlang::is_string(method) ||
+      !rlang::is_string(id) ||
+      !nzchar(id)
+  ) {
+    return(invisible())
+  }
+  pending <- get0(id, envir = notification_pending, inherits = FALSE)
+  if (is.null(pending)) {
+    return(invisible())
+  }
+  action <- NULL
+  if (identical(method, "action")) {
+    action_id <- data[["action"]]
+    if (!rlang::is_string(action_id)) {
+      return(invisible())
+    }
+    index <- match(action_id, as.character(seq_along(pending$actions)))
+    if (is.na(index)) {
+      return(invisible())
+    }
+    action <- pending$actions[[index]]
+  } else if (!identical(method, "dismissed")) {
+    return(invisible())
+  }
+  rm(list = id, envir = notification_pending)
+  notification_dismiss(pending$comm)
+  if (!is.null(action)) {
+    notification_run(action)
+  }
+  invisible()
+}
+
+# Dismisses a notification in every frontend that shows it, and closes its
+# comm. A frontend without the extension may have closed the comm already,
+# for all of them: the other frontends then keep showing the notification,
+# and R ignores their answers.
+notification_dismiss <- function(comm) {
+  tryCatch(
+    {
+      comm$send(data = list(method = "dismiss"))
+      comm$close()
+    },
+    xeusr_comm_closed = function(error) NULL
+  )
+  invisible()
 }
 
 # Runs an action's function. It runs between cells, where an error has no
