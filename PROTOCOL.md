@@ -42,6 +42,11 @@ frontend without the extension is connected.
 
 A frontend without the extension closes the comm. R ignores it.
 
+A kernel that restarts or shuts down can't say how what it was doing ended:
+a frontend removes the notifications of type `"in-progress"` of that kernel,
+which nothing would ever update. Others stay, except those with
+[actions](#actions).
+
 ## Versions
 
 R opens the comm with the version of the protocol it speaks, in `version`.

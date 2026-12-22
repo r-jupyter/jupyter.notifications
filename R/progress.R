@@ -9,11 +9,17 @@
 #'   `"success"` when the computation is done, see [notify()]), its progress
 #'   or its emoji. Arguments left `NULL` are unchanged. Returns the handle, invisibly.
 #' * `$dismiss()` removes the notification.
+#' * `$release()` leaves the notification as it is, and lets go of it: the
+#'   frontend keeps showing it, as it does one of [notify()], and R can't
+#'   change it any more.
 #' * `$id` is the notification's id.
 #'
 #' Updates show while the cell is still running. The handle holds a comm to
-#' the frontend until `$dismiss()`: a notification that is never dismissed
-#' keeps its comm for the session.
+#' the frontend until `$dismiss()` or `$release()`: without either, the
+#' notification keeps its comm for the session.
+#'
+#' A frontend that doesn't show notifications closes the comm. `$update()`
+#' and `$dismiss()` then do nothing: they never stop the computation.
 #'
 #' Without comms, as outside a kernel, the notification and the updates that
 #' change its message, type or emoji are signalled as messages of class
@@ -33,7 +39,7 @@
 #'   n$update(progress = i / 4)
 #' }
 #' n$update("Models fitted", type = "success")
-#' n$dismiss()
+#' n$release()
 #'
 #' @export
 notify_progress <- function(message, progress = NULL, emoji = NULL) {
@@ -86,25 +92,39 @@ NotificationHandle <- R6::R6Class(
           notification_fallback(private$fallback)
         }
       } else if (length(fields)) {
-        private$comm$send(data = c(list(method = "update"), fields))
+        comm_try(
+          private$comm$send(data = c(list(method = "update"), fields))
+        )
       }
       invisible(self)
     },
 
     dismiss = function() {
       private$check_active()
-      private$dismissed <- TRUE
+      private$state <- "dismissed"
       if (!is.null(private$comm)) {
-        private$comm$send(data = list(method = "dismiss"))
-        private$comm$close()
+        notification_dismiss(private$comm)
+        private$comm <- NULL
+      }
+      invisible(self)
+    },
+
+    release = function() {
+      private$check_active()
+      private$state <- "released"
+      if (!is.null(private$comm)) {
+        comm_try(private$comm$close())
         private$comm <- NULL
       }
       invisible(self)
     },
 
     print = function(...) {
-      state <- if (private$dismissed) "dismissed" else "shown"
-      cat(sprintf("<jupyter_notification_handle %s, %s>\n", private$.id, state))
+      cat(sprintf(
+        "<jupyter_notification_handle %s, %s>\n",
+        private$.id,
+        private$state
+      ))
       invisible(self)
     }
   ),
@@ -116,13 +136,13 @@ NotificationHandle <- R6::R6Class(
   private = list(
     .id = NULL,
     comm = NULL,
-    dismissed = FALSE,
+    state = "shown",
     fallback = NULL,
 
     check_active = function(call = rlang::caller_env()) {
-      if (private$dismissed) {
+      if (private$state != "shown") {
         cli::cli_abort(
-          "Notification {.val {private$.id}} was dismissed.",
+          "Notification {.val {private$.id}} was {private$state}.",
           call = call
         )
       }

@@ -1,5 +1,11 @@
 # jupyter.notifications 0.0.0.9000
 
+* The handle of `notify_progress()` gains `$release()`, which closes the
+  notification's comm without removing the notification, for one that is done.
+
+* `$update()` and `$dismiss()` no longer fail once a frontend without the
+  extension closed the notification's comm.
+
 * `notify()` and `notify_info()` to `notify_error()` take `actions`, a
   named list of functions: the notification shows a button for each, and a
   click runs its function in the R session.

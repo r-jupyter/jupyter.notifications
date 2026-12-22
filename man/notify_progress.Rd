@@ -30,12 +30,18 @@ changes the notification: its message, its type (for example
 \code{"success"} when the computation is done, see \code{\link[=notify]{notify()}}), its progress
 or its emoji. Arguments left \code{NULL} are unchanged. Returns the handle, invisibly.
 \item \verb{$dismiss()} removes the notification.
+\item \verb{$release()} leaves the notification as it is, and lets go of it: the
+frontend keeps showing it, as it does one of \code{\link[=notify]{notify()}}, and R can't
+change it any more.
 \item \verb{$id} is the notification's id.
 }
 
 Updates show while the cell is still running. The handle holds a comm to
-the frontend until \verb{$dismiss()}: a notification that is never dismissed
-keeps its comm for the session.
+the frontend until \verb{$dismiss()} or \verb{$release()}: without either, the
+notification keeps its comm for the session.
+
+A frontend that doesn't show notifications closes the comm. \verb{$update()}
+and \verb{$dismiss()} then do nothing: they never stop the computation.
 
 Without comms, as outside a kernel, the notification and the updates that
 change its message, type or emoji are signalled as messages of class
@@ -48,6 +54,6 @@ for (i in 1:4) {
   n$update(progress = i / 4)
 }
 n$update("Models fitted", type = "success")
-n$dismiss()
+n$release()
 
 }

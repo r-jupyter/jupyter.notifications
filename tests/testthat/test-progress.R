@@ -165,3 +165,38 @@ test_that("without a frontend to show it, a progress notification is messages", 
   expect_no_message(n$dismiss())
   expect_length(kernel$comms("r-jupyter.notifications"), 0)
 })
+
+test_that("release() closes the comm, and leaves the notification", {
+  kernel <- hera::local_mock_kernel()
+
+  n <- notify_progress("Fitting models")
+  n$update("Models fitted", type = "success")
+  expect_invisible(n$release())
+
+  sent <- progress_messages(kernel, n)
+  expect_equal(
+    vapply(sent, function(message) message$type, character(1)),
+    c("open", "send", "close")
+  )
+  expect_error(n$update("More"), "was released")
+  expect_output(print(n), "released")
+})
+
+test_that("a frontend that closes the comm doesn't stop the computation", {
+  kernel <- hera::local_mock_kernel()
+
+  n <- notify_progress("Fitting models")
+  comm <- Filter(
+    function(comm) kernel$sent(comm)[[1]]$data$id == n$id,
+    kernel$comms("r-jupyter.notifications")
+  )[[1]]
+  kernel$frontend_close(comm)
+
+  expect_no_error(n$update(progress = 0.5))
+  expect_no_error(n$release())
+
+  n <- notify_progress("Fitting models")
+  comms <- kernel$comms("r-jupyter.notifications")
+  kernel$frontend_close(comms[[length(comms)]])
+  expect_no_error(n$dismiss())
+})
