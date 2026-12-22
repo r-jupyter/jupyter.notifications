@@ -61,3 +61,10 @@ extension's preview, in a checkout of
 `MEDIA_DIR=<this package>/vignettes/articles/figures pixi run media`. Take
 them again there, rather than by hand, when the notebook or how
 notifications look changes.
+
+The figures of `vignettes/articles/progress.Rmd`, in light and dark, are
+taken by the preview, which has the packages and extensions together, in a
+checkout of [preview](https://github.com/r-jupyter/preview):
+`MEDIA_DIR=<folder> pixi run -e additional media` writes them to
+`<folder>/jupyter.notifications/`. The code of the cells is in its
+`ui-tests/tests/articles.spec.ts`: change it with the article's.
