@@ -253,13 +253,16 @@ notification_on_answer <- function(comm, message) {
 # for all of them: the other frontends then keep showing the notification,
 # and R ignores their answers.
 notification_dismiss <- function(comm) {
-  tryCatch(
-    {
-      comm$send(data = list(method = "dismiss"))
-      comm$close()
-    },
-    xeusr_comm_closed = function(error) NULL
-  )
+  comm_try({
+    comm$send(data = list(method = "dismiss"))
+    comm$close()
+  })
+}
+
+# Uses a comm that a frontend may have closed: R ignores it (PROTOCOL.md,
+# "Transport").
+comm_try <- function(expr) {
+  tryCatch(expr, xeusr_comm_closed = function(error) NULL)
   invisible()
 }
 
