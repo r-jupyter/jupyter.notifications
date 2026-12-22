@@ -16,7 +16,7 @@ URL: https://r-jupyter.github.io/jupyter.notifications/, https://github.com/r-ju
 BugReports: https://github.com/r-jupyter/jupyter.notifications/issues
 Encoding: UTF-8
 Depends:
-    R (>= 4.5.0)
+    R (>= 4.6.0)
 Imports:
     cli,
     hera (>= 1.0.0),

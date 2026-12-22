@@ -1,5 +1,7 @@
 # jupyter.notifications 0.0.0.9000
 
+* jupyter.notifications needs R 4.6.0 or later, as hera and xeus-r do.
+
 * The handle of `notify_progress()` gains `$release()`, which closes the
   notification's comm without removing the notification, for one that is done.
 
