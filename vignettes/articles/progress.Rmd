@@ -1,0 +1,201 @@
+---
+title: "Showing progress"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+A long computation is easy to lose sight of: the cell scrolls away, or you
+work in another notebook while it runs. A notification stays in the corner of
+the window, with a bar that fills as the computation goes, and says how it
+ended.
+
+There are two ways to show one:
+
+- **Automatically**, with
+  [jupyter.progress](https://r-jupyter.github.io/jupyter.progress/), for code
+  that already reports its progress, such as purrr's `.progress = TRUE`.
+- **By hand**, with `notify_progress()`, to choose what the notification says,
+  and when.
+
+## Automatically
+
+Turn it on in the first cell of the notebook:
+
+```{r}
+jupyter::setup(progress = "notifications")
+```
+
+This needs the jupyter.progress package:
+
+```{r}
+pak::pak("r-jupyter/jupyter.progress")
+```
+
+Code that reports progress with [progressr](https://progressr.futureverse.org),
+[cli](https://cli.r-lib.org) or [purrr](https://purrr.tidyverse.org) then shows
+it as a notification, and doesn't need to know about Jupyter:
+
+```{r}
+fit_models <- function(n) {
+  p <- progressr::progressor(n)
+  for (i in seq_len(n)) {
+    Sys.sleep(0.1)
+    p(sprintf("Model %d", i))
+  }
+}
+fit_models(100)
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/progress-running-light.png",
+  dark = "figures/progress-running-dark.png",
+  alt = "A notebook whose cell is still running, and a notification at the bottom right with a progress bar: Running R code, a model's number, and a percentage"
+)
+```
+
+The notification shows once the computation has lasted 5 seconds, so that quick
+cells don't show one. When the computation ends, the notification says how long
+it took:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/progress-done-light.png",
+  dark = "figures/progress-done-dark.png",
+  alt = "The notification has a green tick, and says: Running R code: done in, and the time it took"
+)
+```
+
+When an error or an interrupt stops it, the notification says that too, and
+stays until you dismiss it:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/progress-stopped-light.png",
+  dark = "figures/progress-stopped-dark.png",
+  alt = "The notification has a red mark, and says: Running R code: stopped after, and the time"
+)
+```
+
+An error that the code catches itself, with `try()` for example, counts as done:
+progressr doesn't report it.
+
+### For one cell
+
+Notifications suit the few cells that take long. Leave the others with a bar on
+the cell, and choose the notification where you need it:
+
+```{r}
+jupyter::setup("progress")
+```
+
+```{r}
+jupyter.progress::cell_progress("notifications")
+fit_models(100)
+```
+
+### Its title, and when it shows
+
+To choose them, give progressr the handler, with its arguments. For the session,
+once progress is on:
+
+```{r}
+progressr::handlers(
+  jupyter.progress::handler_jupyter_notification(
+    "Fitting models",
+    enable_after = 1
+  )
+)
+```
+
+Or for the current cell only:
+
+```{r}
+hera::cell_options(progressr.handlers = list(
+  jupyter.progress::handler_jupyter_notification("Fitting models")
+))
+fit_models(100)
+```
+
+## By hand
+
+`notify_progress()` shows the notification at once, and returns a handle to
+change it:
+
+```{r}
+library(jupyter.notifications)
+
+n <- notify_progress("Fitting models")
+for (i in 1:10) {
+  Sys.sleep(0.5)
+  n$update(progress = i / 10)
+}
+n$update("Models fitted", type = "success", emoji = "✅")
+n$release()
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/progress-by-hand-light.png",
+  dark = "figures/progress-by-hand-dark.png",
+  alt = "A notebook whose cell is still running, and a notification with a progress bar at the bottom right: Fitting models, and a percentage"
+)
+```
+
+- **`progress` is a number between 0 and 1.** Without it, the notification shows
+  that something runs, without a bar: use it when you don't know how much is
+  left.
+- **`$update()` changes only what you give it**: the progress, the message, the
+  type or the emoji.
+- **Say how it ended**, with a type such as `"success"` or `"error"`. Until then,
+  the notification stays in progress.
+- **Finish with `$release()`** to leave the notification to the frontend, or with
+  `$dismiss()` to remove it.
+
+### When the code can fail
+
+Nothing changes the notification when an error stops your code: it would stay in
+progress. In a function, say so on the way out:
+
+```{r}
+fit_models <- function(n) {
+  notification <- notify_progress("Fitting models")
+  done <- FALSE
+  on.exit({
+    if (done) {
+      notification$update("Models fitted", type = "success")
+    } else {
+      notification$update("Fitting models stopped", type = "error")
+    }
+    notification$release()
+  })
+
+  for (i in seq_len(n)) {
+    Sys.sleep(0.1)
+    notification$update(progress = i / n)
+  }
+  done <- TRUE
+}
+```
+
+jupyter.progress does this for you.
+
+## In a package
+
+Report progress with progressr or cli, rather than with `notify_progress()`: the
+people who use your package then choose where they see it, in a notebook or
+elsewhere.
+
+## Other places
+
+The same progress can show [on the cell that
+runs](https://r-jupyter.github.io/jupyter.progress/articles/progress.html), or
+[in the status
+bar](https://r-jupyter.github.io/jupyter.statusbar/articles/progress.html), and
+in several places at once:
+
+```{r}
+jupyter::setup(progress = c("cell", "notifications"))
+```

@@ -18,4 +18,5 @@ articles:
     navbar: ~
     contents:
       - articles/tour
+      - articles/progress
       - articles/extension
