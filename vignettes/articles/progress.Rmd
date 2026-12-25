@@ -14,7 +14,7 @@ ended.
 There are two ways to show one:
 
 - **Automatically**, with
-  [jupyter.progress](https://r-jupyter.github.io/jupyter.progress/), for code
+  [jupyter.progress](https://paon.science/jupyter.progress/), for code
   that already reports its progress, such as purrr's `.progress = TRUE`.
 - **By hand**, with `notify_progress()`, to choose what the notification says,
   and when.
@@ -191,9 +191,9 @@ elsewhere.
 ## Other places
 
 The same progress can show [on the cell that
-runs](https://r-jupyter.github.io/jupyter.progress/articles/progress.html), or
+runs](https://paon.science/jupyter.progress/articles/progress.html), or
 [in the status
-bar](https://r-jupyter.github.io/jupyter.statusbar/articles/progress.html), and
+bar](https://paon.science/jupyter.statusbar/articles/progress.html), and
 in several places at once:
 
 ```{r}
