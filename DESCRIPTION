@@ -12,7 +12,7 @@ Description: Show notifications in 'Jupyter' frontends, such as
     comm protocol that any frontend can implement. Outside a kernel, they
     are signalled as messages.
 License: MIT + file LICENSE
-URL: https://r-jupyter.github.io/jupyter.notifications/, https://github.com/r-jupyter/jupyter.notifications
+URL: https://paon.science/jupyter.notifications/, https://github.com/r-jupyter/jupyter.notifications
 BugReports: https://github.com/r-jupyter/jupyter.notifications/issues
 Encoding: UTF-8
 Depends:
