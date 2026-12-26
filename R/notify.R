@@ -18,9 +18,9 @@
 #' [protocol](https://github.com/r-jupyter/jupyter.notifications/blob/main/PROTOCOL.md),
 #' which documents each of its versions.
 #'
-#' Frontends with the
-#' [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-#' plugin tell the kernel what they support. When the frontends connected to
+#' Frontends with an extension of
+#' [r-jupyter](https://github.com/r-jupyter) tell the kernel what they
+#' support. When the frontends connected to
 #' the kernel say so, but none says it shows notifications, `notify()` does as
 #' without comms, below. Without a frontend that says what it supports, R
 #' can't tell, and sends the notification.
@@ -297,7 +297,7 @@ notification_open <- function(id, fields) {
 }
 
 # Whether a frontend may show notifications: one says it does, or none says
-# what it supports, as a frontend without jupyterlab-frontend-capabilities.
+# what it supports, as a frontend without any of r-jupyter's extensions.
 notification_shown <- function() {
   !hera::frontend_has(capabilities_target) ||
     hera::frontend_has(
