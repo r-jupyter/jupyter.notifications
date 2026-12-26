@@ -54,9 +54,9 @@ described in the package's
 \href{https://github.com/r-jupyter/jupyter.notifications/blob/main/PROTOCOL.md}{protocol},
 which documents each of its versions.
 
-Frontends with the
-\href{https://github.com/r-jupyter/jupyterlab-frontend-capabilities}{jupyterlab-frontend-capabilities}
-plugin tell the kernel what they support. When the frontends connected to
+Frontends with an extension of
+\href{https://github.com/r-jupyter}{r-jupyter} tell the kernel what they
+support. When the frontends connected to
 the kernel say so, but none says it shows notifications, \code{notify()} does as
 without comms, below. Without a frontend that says what it supports, R
 can't tell, and sends the notification.
