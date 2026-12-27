@@ -6,11 +6,14 @@
 \alias{jupyter.notifications-package}
 \title{jupyter.notifications: Notifications from R to 'Jupyter' Frontends}
 \description{
+\if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
+
 Show notifications in 'Jupyter' frontends, such as 'JupyterLab', from R code running in the 'xeus-r' kernel, without writing to the cell's output. Notifications are sent over a versioned comm protocol that any frontend can implement. Outside a kernel, they are signalled as messages.
 }
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://paon.science/jupyter.notifications/}
   \item \url{https://github.com/r-jupyter/jupyter.notifications}
   \item Report bugs at \url{https://github.com/r-jupyter/jupyter.notifications/issues}
 }
@@ -18,6 +21,11 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Romain François \email{romain@tada.science}
+
+Authors:
+\itemize{
+  \item Romain François \email{romain@tada.science}
+}
 
 Other contributors:
 \itemize{

@@ -40,6 +40,13 @@ An emoji makes a notification stand out:
 notify("All tests pass", emoji = "🎉")
 ```
 
+The [emoji](https://emilhvitfeldt.github.io/emoji/) package gives one from its
+name:
+
+```r
+notify("All tests pass", emoji = emoji::emoji("tada"))
+```
+
 `notify_progress()` returns a handle, to follow a computation:
 
 ```r
@@ -69,8 +76,7 @@ notify_warning(
 pak::pak("r-jupyter/jupyter.notifications")
 ```
 
-It needs [hera](https://github.com/r-jupyter/hera) and the xeus-r kernel
-1.0.0 or later, which are not released yet.
+It needs xeus-r 1.0.0 and hera 1.0.0, which are on conda-forge.
 
 ## Without the extension
 

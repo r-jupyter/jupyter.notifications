@@ -26,8 +26,9 @@ long messages.}
 \item{type}{The type of notification: \code{"default"}, \code{"info"},
 \code{"success"}, \code{"warning"} or \code{"error"}.}
 
-\item{emoji}{An emoji to show with the notification, as \code{"🎉"}, or
-\code{NULL} for none. Frontends show it before the message.}
+\item{emoji}{An emoji to show with the notification, or \code{NULL} for none:
+the emoji itself, not its name. The emoji package gives it from its name,
+as in \code{emoji::emoji("tada")}. Frontends show it before the message.}
 
 \item{actions}{\code{NULL}, or a named list of functions without arguments:
 the names are the labels of the buttons, in order, and each function
@@ -93,9 +94,6 @@ notify_success("Computation complete")
 notify_warning("Missing observations")
 notify_error("Computation failed")
 
-notify("All tests pass", emoji = "🎉")
-notify_success("Deployed", emoji = "🚀")
-
 notify(
   "Which data set?",
   actions = list(
@@ -104,4 +102,8 @@ notify(
   )
 )
 
+\dontshow{if (rlang::is_installed("emoji")) withAutoprint(\{ # examplesIf}
+notify("All tests pass", emoji = emoji::emoji("tada"))
+notify_success("Deployed", emoji = emoji::emoji("rocket"))
+\dontshow{\}) # examplesIf}
 }

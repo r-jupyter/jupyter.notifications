@@ -1,30 +1,25 @@
-# jupyter.notifications 0.0.0.9000
+# jupyter.notifications 0.1.0
 
-* jupyter.notifications needs R 4.6.0 or later, as hera and xeus-r do.
+First release: notifications from R in Jupyter, for xeus-r 1.0.0 and hera
+1.0.0. It needs R 4.6.0 or later. JupyterLab shows the notifications with the
+[jupyterlab-r-notifications](https://github.com/r-jupyter/jupyterlab-r-notifications)
+extension; outside a kernel, they are messages.
 
-* The handle of `notify_progress()` gains `$release()`, which closes the
-  notification's comm without removing the notification, for one that is done.
+* `notify()` shows a notification while the cell is still running, and leaves
+  nothing in its output. `notify_info()`, `notify_success()`,
+  `notify_warning()` and `notify_error()` show one of that type.
 
-* `$update()` and `$dismiss()` no longer fail once a frontend without the
-  extension closed the notification's comm.
+* `notify_progress()` follows a computation. It returns a handle: `$update()`
+  changes the notification's message, type or progress, `$dismiss()` removes
+  it, and `$release()` leaves it as it is, once it is done.
 
-* `notify()` and `notify_info()` to `notify_error()` take `actions`, a
-  named list of functions: the notification shows a button for each, and a
-  click runs its function in the R session.
+* `actions`, a named list of functions, adds a button for each to a
+  notification: a click runs its function in the R session.
 
-* The package declares its feature in its `DESCRIPTION`, with the
-  `Config/jupyter/*` fields: `jupyter::jupyter_sitrep()` reports notifications from
-  them, and `jupyter.pkgdown::extension_card()` shows them.
+* `emoji` shows an emoji with a notification, as in
+  `notify("All tests pass", emoji = "🎉")` or, with the emoji package,
+  `notify("All tests pass", emoji = emoji::emoji("tada"))`.
 
-* `notify()` shows a notification in the Jupyter frontend, over the
-  `r-jupyter.notifications` comm, version 1 of the protocol (`PROTOCOL.md`).
-
-* `notify(type =)`, and `notify_info()`, `notify_success()`, `notify_warning()`
-  and `notify_error()`, show notifications of a type.
-
-* `notify_progress()` returns a handle to the notification: `$update()`
-  changes its message, type or progress, and `$dismiss()` removes it. The
-  handle holds the notification's comm until it is dismissed.
-
-* `emoji` shows an emoji with a notification:
-  `notify("All tests pass", emoji = "🎉")`.
+* The protocol between R and the frontend, version 1, is documented in
+  [PROTOCOL.md](https://github.com/r-jupyter/jupyter.notifications/blob/main/PROTOCOL.md),
+  for other frontends to implement.

@@ -53,8 +53,9 @@
 #'   long messages.
 #' @param type The type of notification: `"default"`, `"info"`,
 #'   `"success"`, `"warning"` or `"error"`.
-#' @param emoji An emoji to show with the notification, as `"🎉"`, or
-#'   `NULL` for none. Frontends show it before the message.
+#' @param emoji An emoji to show with the notification, or `NULL` for none:
+#'   the emoji itself, not its name. The emoji package gives it from its name,
+#'   as in `emoji::emoji("tada")`. Frontends show it before the message.
 #' @param actions `NULL`, or a named list of functions without arguments:
 #'   the names are the labels of the buttons, in order, and each function
 #'   runs when its button is clicked. See the section *Actions*.
@@ -70,9 +71,6 @@
 #' notify_warning("Missing observations")
 #' notify_error("Computation failed")
 #'
-#' notify("All tests pass", emoji = "🎉")
-#' notify_success("Deployed", emoji = "🚀")
-#'
 #' notify(
 #'   "Which data set?",
 #'   actions = list(
@@ -80,6 +78,10 @@
 #'     "Full" = function() options(analysis.data = "full")
 #'   )
 #' )
+#'
+#' @examplesIf rlang::is_installed("emoji")
+#' notify("All tests pass", emoji = emoji::emoji("tada"))
+#' notify_success("Deployed", emoji = emoji::emoji("rocket"))
 #'
 #' @export
 notify <- function(message, type = "default", emoji = NULL, actions = NULL) {
