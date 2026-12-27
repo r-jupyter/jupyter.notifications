@@ -69,8 +69,7 @@ notify_warning(
 pak::pak("r-jupyter/jupyter.notifications")
 ```
 
-It needs [hera](https://github.com/r-jupyter/hera) and the xeus-r kernel
-1.0.0 or later, which are not released yet.
+It needs xeus-r 1.0.0 and hera 1.0.0, which are on conda-forge.
 
 ## Without the extension
 
