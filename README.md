@@ -40,6 +40,13 @@ An emoji makes a notification stand out:
 notify("All tests pass", emoji = "🎉")
 ```
 
+The [emoji](https://emilhvitfeldt.github.io/emoji/) package gives one from its
+name:
+
+```r
+notify("All tests pass", emoji = emoji::emoji("tada"))
+```
+
 `notify_progress()` returns a handle, to follow a computation:
 
 ```r

@@ -17,7 +17,8 @@ extension; outside a kernel, they are messages.
   notification: a click runs its function in the R session.
 
 * `emoji` shows an emoji with a notification, as in
-  `notify("All tests pass", emoji = "🎉")`.
+  `notify("All tests pass", emoji = "🎉")` or, with the emoji package,
+  `notify("All tests pass", emoji = emoji::emoji("tada"))`.
 
 * The protocol between R and the frontend, version 1, is documented in
   [PROTOCOL.md](https://github.com/r-jupyter/jupyter.notifications/blob/main/PROTOCOL.md),

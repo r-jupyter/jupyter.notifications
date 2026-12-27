@@ -14,8 +14,9 @@ long messages.}
 \item{progress}{The progress, between 0 and 1, or \code{NULL} when it is
 unknown.}
 
-\item{emoji}{An emoji to show with the notification, as \code{"\\U1F389"}, or
-\code{NULL} for none. Frontends show it before the message.}
+\item{emoji}{An emoji to show with the notification, or \code{NULL} for none:
+the emoji itself, not its name. The emoji package gives it from its name,
+as in \code{emoji::emoji("tada")}. Frontends show it before the message.}
 }
 \value{
 A handle to the notification, an object of class
