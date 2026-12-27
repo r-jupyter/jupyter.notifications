@@ -1,3 +1,5 @@
+# jupyter.notifications (development version)
+
 # jupyter.notifications 0.1.0
 
 First release: notifications from R in Jupyter, for xeus-r 1.0.0 and hera
