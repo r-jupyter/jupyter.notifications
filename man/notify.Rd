@@ -26,7 +26,7 @@ long messages.}
 \item{type}{The type of notification: \code{"default"}, \code{"info"},
 \code{"success"}, \code{"warning"} or \code{"error"}.}
 
-\item{emoji}{An emoji to show with the notification, as \code{"🎉"}, or
+\item{emoji}{An emoji to show with the notification, as \code{"\\U1F389"}, or
 \code{NULL} for none. Frontends show it before the message.}
 
 \item{actions}{\code{NULL}, or a named list of functions without arguments:
@@ -93,8 +93,8 @@ notify_success("Computation complete")
 notify_warning("Missing observations")
 notify_error("Computation failed")
 
-notify("All tests pass", emoji = "🎉")
-notify_success("Deployed", emoji = "🚀")
+notify("All tests pass", emoji = "\U1F389")
+notify_success("Deployed", emoji = "\U1F680")
 
 notify(
   "Which data set?",

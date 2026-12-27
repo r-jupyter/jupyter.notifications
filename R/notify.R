@@ -53,7 +53,7 @@
 #'   long messages.
 #' @param type The type of notification: `"default"`, `"info"`,
 #'   `"success"`, `"warning"` or `"error"`.
-#' @param emoji An emoji to show with the notification, as `"🎉"`, or
+#' @param emoji An emoji to show with the notification, as `"\U1F389"`, or
 #'   `NULL` for none. Frontends show it before the message.
 #' @param actions `NULL`, or a named list of functions without arguments:
 #'   the names are the labels of the buttons, in order, and each function
@@ -70,8 +70,8 @@
 #' notify_warning("Missing observations")
 #' notify_error("Computation failed")
 #'
-#' notify("All tests pass", emoji = "🎉")
-#' notify_success("Deployed", emoji = "🚀")
+#' notify("All tests pass", emoji = "\U1F389")
+#' notify_success("Deployed", emoji = "\U1F680")
 #'
 #' notify(
 #'   "Which data set?",
