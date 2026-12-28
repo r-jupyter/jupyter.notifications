@@ -72,11 +72,34 @@ notify_warning(
 
 ## Installation
 
+jupyter.notifications is on conda-forge, as `r-jupyter.notifications`, and so
+is the JupyterLab extension that shows the notifications,
+`jupyterlab-r-notifications`. With [Pixi](https://pixi.sh), in a project that
+uses conda-forge:
+
+```bash
+pixi add xeus-r jupyterlab r-jupyter.notifications jupyterlab-r-notifications
+```
+
+or with conda:
+
+```bash
+conda install -c conda-forge xeus-r jupyterlab r-jupyter.notifications jupyterlab-r-notifications
+```
+
+For the development version, from R:
+
 ```r
 pak::pak("r-jupyter/jupyter.notifications")
 ```
 
-It needs xeus-r 1.0.0 and hera 1.0.0, which are on conda-forge.
+It needs xeus-r 1.0.0 and hera 1.0.0, or later.
+
+In [JupyterLite](https://jupyterlite.readthedocs.io), both come from
+conda-forge too: add `r-jupyter.notifications` to the environment of the
+kernel, and install `jupyterlab-r-notifications` where you build the site.
+[r-jupyter/notebooks](https://github.com/r-jupyter/notebooks/blob/main/1.0.0/pixi.toml)
+is an example.
 
 ## Without the extension
 
